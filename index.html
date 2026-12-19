@@ -8380,7 +8380,7 @@
       margin: 0 !important;
       pointer-events: none !important;
       object-fit: contain !important;
-      object-position: center bottom !important;
+      object-position: center center !important;
       transform-origin: center center !important;
       filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.38)) !important;
       will-change: transform, opacity !important;
@@ -9866,6 +9866,7 @@
           hex: '#141517',
           price: 999,
           productImage: 'assets/hero_model_black.webp',
+          flyImage: 'assets/fly_shirt_black.webp',
           backgroundImage: 'assets/hero_bg_black.webp',
           thumbnailImage: 'assets/thumb_black.png',
           theme: {
@@ -9885,6 +9886,7 @@
           hex: '#EAE9E4',
           price: 999,
           productImage: 'assets/hero_model_bone.webp',
+          flyImage: 'assets/fly_shirt_bone.webp',
           backgroundImage: 'assets/hero_bg_bone.webp',
           thumbnailImage: 'assets/thumb_bone.png',
           theme: {
@@ -9904,6 +9906,7 @@
           hex: '#465022',
           price: 999,
           productImage: 'assets/hero_model_olive.webp',
+          flyImage: 'assets/fly_shirt_olive.webp',
           backgroundImage: 'assets/hero_bg_olive.webp',
           thumbnailImage: 'assets/thumb_olive.png',
           theme: {
@@ -10200,11 +10203,13 @@
       initReviewsAndFooter();
 
       applyVariantTheme(PRODUCT_DATA.variants[0]);
-      // Pre-decode product images so cart drawer thumbnails paint on the very first slide frame
+      // Pre-decode product and isolated flying-shirt images so first Add-to-Cart flight has zero lag
       PRODUCT_DATA.variants.forEach((v) => {
-        const pre = new Image();
-        pre.src = v.productImage || v.thumbnailImage;
-        if (pre.decode) pre.decode().catch(() => {});
+        [v.productImage || v.thumbnailImage, v.flyImage].filter(Boolean).forEach((src) => {
+          const pre = new Image();
+          pre.src = src;
+          if (pre.decode) pre.decode().catch(() => {});
+        });
       });
       requestAnimationFrame(() => {
         positionSizeDot();
@@ -11100,37 +11105,49 @@
         return;
       }
 
+      // Ensure strictly one flying product clone exists at a time
+      document.querySelectorAll('.fly-to-bag-clone').forEach((n) => n.remove());
+
+      // Dynamically measure the exact shirt region worn on the hero model
+      // (hero_model_*.webp 663×920: shirt spans roughly x=6%..94%, y=23%..80%)
       const modelRect = activeModel.getBoundingClientRect();
+      const shirtLeft = modelRect.left + modelRect.width * 0.06;
+      const shirtTop = modelRect.top + modelRect.height * 0.23;
+      const shirtW = modelRect.width * 0.88;
+      const shirtH = modelRect.height * 0.57;
+
       const clone = document.createElement('img');
-      clone.src = variant.productImage;
+      clone.src = variant.flyImage || variant.productImage;
       clone.alt = '';
       clone.decoding = 'sync';
       clone.className = 'fly-to-bag-clone';
       clone.dataset.variantId = variant.id;
       clone.dataset.variantName = variant.name;
-      clone.style.left = `${modelRect.left}px`;
-      clone.style.top = `${modelRect.top}px`;
-      clone.style.width = `${modelRect.width}px`;
-      clone.style.height = `${modelRect.height}px`;
-      clone.style.opacity = '0.98';
-      clone.style.transform = 'translate3d(0px, 0px, 0) scale(0.58)';
+      clone.style.left = `${shirtLeft.toFixed(1)}px`;
+      clone.style.top = `${shirtTop.toFixed(1)}px`;
+      clone.style.width = `${shirtW.toFixed(1)}px`;
+      clone.style.height = `${shirtH.toFixed(1)}px`;
+      clone.style.opacity = '1';
+      clone.style.transform = 'translate3d(0px, 0px, 0) scale(0.96)';
       document.body.appendChild(clone);
 
-      const startCx = modelRect.left + modelRect.width / 2;
-      const startCy = modelRect.top + modelRect.height / 2;
+      const startCx = shirtLeft + shirtW / 2;
+      const startCy = shirtTop + shirtH / 2;
       const endCx = bagRect.left + bagRect.width / 2;
       const endCy = bagRect.top + bagRect.height / 2;
       const dx = endCx - startCx;
       const dy = endCy - startCy;
 
-      // Quadratic Bezier control point matching KRYO reference:
-      // rises smoothly upward first, then curves briskly right into the header bag icon
-      const ctrlX = dx * 0.24;
-      const ctrlY = dy * 0.78 - 32;
+      // KRYO-matched flight parameters (measured across 4 video cycles: 811-863ms flight + 67-110ms pause)
+      const DURATION = 860;
+      const SEP_FRAC = 0.12; // ~103ms clean upward separation off hero shirt
+      const SEP_X = 0;
+      const SEP_Y = -18;
+      // Upward-first Quadratic Bezier: lifts cleanly up over the model, then sweeps briskly right into bag
+      const ctrlX = dx * 0.18;
+      const ctrlY = dy * 0.80 - 30;
+      const END_SCALE = 0.15;
 
-      const DURATION = 680; // Matches KRYO reference (~660-680ms)
-      const START_SCALE = 0.58;
-      const END_SCALE = 0.07;
       const startTime = performance.now();
       let frameCount = 0;
 
@@ -11138,11 +11155,12 @@
       window.__abovaLastFlight = {
         variantId: variant.id,
         variantName: variant.name,
+        flyImage: variant.flyImage || variant.productImage,
         durationMs: DURATION,
         startTime,
         endTime: null,
         frames: 0,
-        startRect: { x: Math.round(modelRect.left), y: Math.round(modelRect.top), w: Math.round(modelRect.width), h: Math.round(modelRect.height) },
+        startRect: { x: Math.round(shirtLeft), y: Math.round(shirtTop), w: Math.round(shirtW), h: Math.round(shirtH) },
         bagRect: { x: Math.round(bagRect.left), y: Math.round(bagRect.top), w: Math.round(bagRect.width), h: Math.round(bagRect.height) }
       };
 
@@ -11150,24 +11168,31 @@
         const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
         return t * t * (3 - 2 * t);
       };
-
-      const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
       function step(now) {
         frameCount += 1;
         const u = Math.max(0, Math.min(1, (now - startTime) / DURATION));
-        const p = easeInOutQuad(u);
-        const inv = 1 - p;
+        let tx, ty, sc, op;
 
-        // Smooth upright upward-then-right Quadratic Bezier directly to exact bag center
-        const tx = 2 * inv * p * ctrlX + p * p * dx;
-        const ty = 2 * inv * p * ctrlY + p * p * dy;
+        if (u <= SEP_FRAC) {
+          // Phase 1: Isolated tee peels straight upward off the stationary hero model
+          const p = smoothstep(0, SEP_FRAC, u);
+          tx = SEP_X * p;
+          ty = SEP_Y * p;
+          sc = 0.96 + 0.04 * p;
+          op = 1;
+        } else {
+          // Phase 2: Smooth upright upward-then-right curved flight into exact bag icon center
+          const rawP = (u - SEP_FRAC) / (1 - SEP_FRAC);
+          const p = easeInOutCubic(rawP);
+          const inv = 1 - p;
 
-        // Smooth proportional scale down from compact 0.58× hero silhouette to 0.07× bag entry
-        const sc = START_SCALE * (1 - p) + END_SCALE * p;
-
-        // Stay crisp and visible through 78% of the arc, then fade gently into the bag
-        const op = u < 0.78 ? 0.98 : 0.98 * (1 - smoothstep(0.78, 1.0, u));
+          tx = inv * inv * SEP_X + 2 * inv * p * ctrlX + p * p * dx;
+          ty = inv * inv * SEP_Y + 2 * inv * p * ctrlY + p * p * dy;
+          sc = 1.0 * (1 - p) + END_SCALE * p;
+          op = u < 0.82 ? 1 : 1 - smoothstep(0.82, 1.0, u);
+        }
 
         clone.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
         clone.style.opacity = op.toFixed(3);
@@ -11212,17 +11237,17 @@
       els.addToCartBtn.classList.add('is-added');
       setTimeout(() => els.addToCartBtn.classList.remove('is-added'), 220);
 
-      // 1) Launch floating product clone from measured model rect -> header bag icon (780ms)
+      // 1) Launch isolated shirt clone from hero shirt -> header bag icon (860ms)
       animateProductToCart(variant, () => {
         // 2) On arrival: increment cart & badge exactly once and render off-screen drawer contents
         addToCart(variant.id, chosenSize, false);
-        // 3) After bag pulse & badge update register, slide cart drawer smoothly from the right
+        // 3) Synchronised with KRYO (~75-85ms pause after landing): open cart drawer
         setTimeout(() => {
           requestAnimationFrame(() => {
             setCartOpen(true);
             state.isAddingToCart = false;
           });
-        }, reducedMotionQuery.matches ? 0 : 220);
+        }, reducedMotionQuery.matches ? 0 : 80);
       });
     });
 
