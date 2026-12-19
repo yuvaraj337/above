@@ -7583,19 +7583,19 @@
     /* ==================== END EXACT REFERENCE MATCH: #hero COLOUR SELECTOR ONLY ==================== */
 
 
-    /* ==================== CART DRAWER MOTION RE-ENGINEERING (KRYO REFERENCE) ==================== */
+    /* ==================== CART DRAWER MOTION RE-ENGINEERING ==================== */
     /* Pure GPU-composited dark scrim backdrop — NO full-screen backdrop-filter blur readbacks */
     .drawer-backdrop {
       position: fixed !important;
       inset: 0 !important;
       z-index: 90 !important;
-      background: rgba(8, 10, 14, 0.50) !important;
+      background: rgba(8, 10, 14, 0.48) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
       will-change: opacity !important;
-      transition: opacity 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     .drawer-backdrop.is-open {
@@ -7610,8 +7610,6 @@
       right: 0 !important;
       bottom: 0 !important;
       z-index: 100 !important;
-      height: 100% !important;
-      height: 100dvh !important;
       background: #ffffff !important;
       color: #0d0e11 !important;
       border-radius: 26px 0 0 26px !important;
@@ -7623,27 +7621,15 @@
       will-change: transform !important;
       backface-visibility: hidden !important;
       -webkit-backface-visibility: hidden !important;
-      contain: layout style paint !important;
+      contain: layout style !important;
       box-shadow: -14px 0 40px rgba(0, 0, 0, 0.28) !important;
-      transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      transition: transform 340ms cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     .cart-drawer.is-open {
       transform: translate3d(0, 0, 0) !important;
       pointer-events: auto !important;
-      transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-    }
-
-    /* Full-screen edge-to-edge mobile cart drawer matching KRYO reference (mobile & 720×1600) */
-    @media (max-width: 767px) {
-      .cart-drawer {
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-      }
+      transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -7653,7 +7639,7 @@
         transition-duration: 120ms !important;
       }
     }
-    /* ==================== END CART DRAWER MOTION RE-ENGINEERING (KRYO REFERENCE) ==================== */
+    /* ==================== END CART DRAWER MOTION RE-ENGINEERING ==================== */
 
 
     /* ==================== RESTORE COMPLETE REFERENCE MOTION SYSTEM ==================== */
@@ -7816,22 +7802,30 @@
     }
 
     .drawer-backdrop {
-      transition: opacity 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
     .cart-drawer {
-      transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
     .cart-drawer.is-open {
-      transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+      transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* Cart contents remain fully opaque and stable throughout drawer slide (matching KRYO reference) */
-    .cart-drawer .cart-item,
-    .cart-drawer .drawer-footer {
-      opacity: 1 !important;
-      animation: none !important;
+    /* Subtle staggered cart contents reveal on drawer entrance (only when .is-entering is active) */
+    .cart-drawer.is-entering .cart-item {
+      opacity: 0;
+      animation: abovaCartItemReveal 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .cart-drawer.is-entering .cart-item:nth-child(1) { animation-delay: 80ms; }
+    .cart-drawer.is-entering .cart-item:nth-child(2) { animation-delay: 135ms; }
+    .cart-drawer.is-entering .cart-item:nth-child(3) { animation-delay: 190ms; }
+    .cart-drawer.is-entering .cart-item:nth-child(n+4) { animation-delay: 230ms; }
+
+    .cart-drawer.is-entering .drawer-footer {
+      opacity: 0;
+      animation: abovaCartItemReveal 380ms cubic-bezier(0.16, 1, 0.3, 1) 150ms forwards;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -10642,18 +10636,24 @@
       }).join('');
     }
 
+    let cartEnterTimer = null;
     function setCartOpen(open) {
       const wasOpen = state.isCartOpen;
-      if (wasOpen === open) return;
       state.isCartOpen = open;
       els.drawerBackdrop.classList.toggle('is-open', open);
       els.cartDrawer.classList.toggle('is-open', open);
       els.drawerBackdrop.setAttribute('aria-hidden', String(!open));
       els.cartDrawer.setAttribute('aria-hidden', String(!open));
-      els.cartDrawer.classList.remove('is-entering');
 
-      if (open && window.innerWidth < 768) {
-        els.toast.classList.remove('is-visible');
+      if (open && !wasOpen) {
+        els.cartDrawer.classList.add('is-entering');
+        clearTimeout(cartEnterTimer);
+        cartEnterTimer = setTimeout(() => {
+          els.cartDrawer.classList.remove('is-entering');
+        }, 560);
+      } else if (!open) {
+        clearTimeout(cartEnterTimer);
+        els.cartDrawer.classList.remove('is-entering');
       }
 
       const lockScroll = open || state.isSearchOpen || !!state.activeCheckoutStep || !!state.activePdpId;
