@@ -7945,15 +7945,15 @@
     /* ---------- UPDATE 1: PRODUCT COLOURWAY SELECTOR (EXACT REFERENCE TARGET) ---------- */
     #hero .colourway-rail {
       position: absolute !important;
-      right: max(10px, 3vw) !important;
-      bottom: clamp(160px, 50.2vw, 232px) !important;
+      right: max(12px, var(--safe-right)) !important;
+      bottom: clamp(172px, 23.4vh, 218px) !important;
       top: auto !important;
       left: auto !important;
       z-index: 15 !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: flex-end !important;
-      gap: clamp(3.5px, 0.95vw, 4.5px) !important;
+      gap: 6.5px !important;
     }
 
     #hero .variant-pill {
@@ -7974,6 +7974,23 @@
       text-align: left !important;
       outline: none !important;
       transform: none !important;
+    }
+
+    @media (max-width: 415px) {
+      #hero .variant-pill {
+        height: 37px !important;
+      }
+      #hero .variant-meta {
+        gap: 0 !important;
+        line-height: 1 !important;
+      }
+      #hero .variant-name {
+        line-height: 1 !important;
+      }
+      #hero .variant-price {
+        margin-top: 0.5px !important;
+        line-height: 1 !important;
+      }
     }
 
     #hero .variant-pill:hover {
@@ -8029,75 +8046,45 @@
       height: 4px !important;
     }
 
-    /* Exact Image 2 mobile hero layout & colourway selector (<= 639px) */
-    @media (max-width: 639px) {
-      #hero {
-        min-height: 100dvh !important;
-      }
-      #hero .hero-headline {
-        margin-bottom: 2px !important;
-      }
-      #hero .size-row {
-        margin-bottom: 6px !important;
-      }
-      #hero .cta-row {
-        margin-bottom: 4px !important;
-      }
-      #hero .hero-stage {
-        min-height: 0 !important;
-        margin-top: 0 !important;
-        flex: 1 1 auto !important;
-        display: flex !important;
-        align-items: flex-end !important;
-      }
-      #hero .model-stack {
-        width: 76% !important;
-        max-width: 356px !important;
-        margin: 0 auto 0 -3% !important;
-      }
+    /* Larger mobile (416px - 639px, e.g. 430px) */
+    @media (min-width: 416px) and (max-width: 639px) {
       #hero .colourway-rail {
-        right: max(12px, 4.0vw) !important;
-        bottom: clamp(150px, 44.5vw, 204px) !important;
-        top: auto !important;
-        left: auto !important;
-        gap: clamp(4.5px, 1.4vw, 6px) !important;
+        right: max(14px, var(--safe-right)) !important;
+        bottom: clamp(192px, 24.4vh, 238px) !important;
+        gap: 7px !important;
       }
       #hero .variant-pill {
-        width: clamp(108px, 30.8vw, 132px) !important;
-        height: clamp(39px, 10.9vw, 48px) !important;
-        min-height: clamp(39px, 10.9vw, 48px) !important;
-        grid-template-columns: clamp(30px, 8.6vw, 37px) 1fr clamp(12px, 3.3vw, 14.5px) !important;
-        gap: clamp(4px, 1.15vw, 5.5px) !important;
-        padding: 0 clamp(8px, 2.4vw, 11px) 0 clamp(7px, 2.0vw, 10px) !important;
+        width: 110px !important;
+        height: 41px !important;
+        min-height: 41px !important;
+        grid-template-columns: 29px 1fr 12px !important;
+        gap: 5px !important;
+        padding: 0 9px 0 8px !important;
       }
       #hero .variant-meta {
-        gap: 0 !important;
-        line-height: 1.04 !important;
+        gap: 0.5px !important;
+        line-height: 1.02 !important;
       }
       #hero .variant-thumb {
-        width: clamp(30px, 8.6vw, 37px) !important;
-        height: clamp(30px, 8.6vw, 37px) !important;
+        width: 29px !important;
+        height: 29px !important;
       }
       #hero .variant-name {
-        font-size: clamp(9.2px, 2.6vw, 11.4px) !important;
-        line-height: 1.05 !important;
+        font-size: 10.6px !important;
+        line-height: 1.02 !important;
       }
       #hero .variant-price {
-        font-size: clamp(8.5px, 2.35vw, 10.2px) !important;
+        font-size: 9.8px !important;
         margin-top: 0.5px !important;
-        line-height: 1.04 !important;
+        line-height: 1.02 !important;
       }
       #hero .variant-radio {
-        width: clamp(12px, 3.3vw, 14.5px) !important;
-        height: clamp(12px, 3.3vw, 14.5px) !important;
+        width: 12px !important;
+        height: 12px !important;
       }
       #hero .variant-radio::after {
-        width: clamp(4.5px, 1.25vw, 5.6px) !important;
-        height: clamp(4.5px, 1.25vw, 5.6px) !important;
-      }
-      #hero .slide-counter {
-        right: max(22px, 6.2vw) !important;
-        bottom: calc(34px + var(--safe-bottom)) !important;
+        width: 4.3px !important;
+        height: 4.3px !important;
       }
     }
 
