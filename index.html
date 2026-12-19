@@ -11985,7 +11985,6 @@
       ];
 
       let activeColorId = 'navy';
-      let userPickedEssentialColor = false;
       let showExtra = false;
 
       function renderEssentialSwatches() {
@@ -12210,19 +12209,6 @@
 
         function applyProgress(p, enterP) {
           sec.dataset.scrollProgress = p.toFixed(3);
-          // [NAVY_TO_OLIVE_SCROLL_HOOK]
-          if (!userPickedEssentialColor) {
-            const targetColor = p >= 0.76 ? 'olive' : 'navy';
-            if (activeColorId !== targetColor) {
-              activeColorId = targetColor;
-              shirtImg.setAttribute('data-color', targetColor);
-              shirtImg.alt = targetColor === 'olive'
-                ? 'ABOVA Essential Shirt in Olive Green'
-                : 'ABOVA Essential Shirt in Navy Blue';
-              renderEssentialSwatches();
-            }
-          }
-          // [/NAVY_TO_OLIVE_SCROLL_HOOK]
 
           // Stage 1: Heading entrance (starts smoothly as section enters, full by p >= 0.06)
           const hProg = easeOutCubic(Math.max(enterP, clamp01(p / 0.06)));
