@@ -11138,15 +11138,20 @@
       const dx = endCx - startCx;
       const dy = endCy - startCy;
 
-      // KRYO-matched flight parameters (measured across 4 video cycles: 811-863ms flight + 67-110ms pause)
-      const DURATION = 860;
-      const SEP_FRAC = 0.12; // ~103ms clean upward separation off hero shirt
-      const SEP_X = 0;
-      const SEP_Y = -18;
-      // Upward-first Quadratic Bezier: lifts cleanly up over the model, then sweeps briskly right into bag
-      const ctrlX = dx * 0.18;
-      const ctrlY = dy * 0.80 - 30;
-      const END_SCALE = 0.15;
+      // Exact KRYO two-leg trajectory (from WhatsApp_Video_2026-12-19_at_6.30.55_PM.mp4 & orange path):
+      // Leg 1 (0 -> 370ms): fast straight diagonal rocket up-and-slightly-right to top edge apex
+      // Apex hold (370 -> 590ms): brief dramatic slowdown/pivot right at the top peak
+      // Leg 2 (590 -> 940ms): sharp turn down-and-right straight into the exact bag icon center
+      const apexCx = startCx + (endCx - startCx) * 0.64;
+      const apexCy = Math.max(8, endCy - 24);
+      const apexDx = apexCx - startCx;
+      const apexDy = apexCy - startCy;
+
+      const DURATION = 940;
+      const LEG1_END = 370 / DURATION;  // ~0.394: fast straight diagonal shoot up
+      const HOLD_END = 590 / DURATION;  // ~0.628: ~220ms visible slowdown/pause at apex
+      const APEX_SCALE = 0.36;
+      const END_SCALE = 0.14;
 
       const startTime = performance.now();
       let frameCount = 0;
@@ -11161,6 +11166,7 @@
         endTime: null,
         frames: 0,
         startRect: { x: Math.round(shirtLeft), y: Math.round(shirtTop), w: Math.round(shirtW), h: Math.round(shirtH) },
+        apexPoint: { x: Math.round(apexCx), y: Math.round(apexCy) },
         bagRect: { x: Math.round(bagRect.left), y: Math.round(bagRect.top), w: Math.round(bagRect.width), h: Math.round(bagRect.height) }
       };
 
@@ -11168,30 +11174,41 @@
         const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
         return t * t * (3 - 2 * t);
       };
-      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      // Brakes smoothly onto the sharp apex corner (matches KRYO 2899 px/s -> 752 px/s drop)
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      // Clean acceleration into the bag turn
+      const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
       function step(now) {
         frameCount += 1;
-        const u = Math.max(0, Math.min(1, (now - startTime) / DURATION));
+        const elapsed = Math.max(0, now - startTime);
+        const u = Math.min(1, elapsed / DURATION);
         let tx, ty, sc, op;
 
-        if (u <= SEP_FRAC) {
-          // Phase 1: Isolated tee peels straight upward off the stationary hero model
-          const p = smoothstep(0, SEP_FRAC, u);
-          tx = SEP_X * p;
-          ty = SEP_Y * p;
-          sc = 0.96 + 0.04 * p;
+        if (u <= LEG1_END) {
+          // Leg 1: Straight fast diagonal launch up to the very top edge apex
+          const p = easeOutCubic(u / LEG1_END);
+          tx = apexDx * p;
+          ty = apexDy * p;
+          sc = 0.96 + (APEX_SCALE - 0.96) * p;
+          op = 1;
+        } else if (u <= HOLD_END) {
+          // Apex pause / sharp slowdown pivot right at the top peak
+          const hp = smoothstep(LEG1_END, HOLD_END, u);
+          tx = apexDx + (dx - apexDx) * 0.08 * hp;
+          ty = apexDy + (dy - apexDy) * 0.06 * hp;
+          sc = APEX_SCALE + (APEX_SCALE * 0.94 - APEX_SCALE) * hp;
           op = 1;
         } else {
-          // Phase 2: Smooth upright upward-then-right curved flight into exact bag icon center
-          const rawP = (u - SEP_FRAC) / (1 - SEP_FRAC);
-          const p = easeInOutCubic(rawP);
-          const inv = 1 - p;
-
-          tx = inv * inv * SEP_X + 2 * inv * p * ctrlX + p * p * dx;
-          ty = inv * inv * SEP_Y + 2 * inv * p * ctrlY + p * p * dy;
-          sc = 1.0 * (1 - p) + END_SCALE * p;
-          op = u < 0.82 ? 1 : 1 - smoothstep(0.82, 1.0, u);
+          // Leg 2: Sharp corner turn down-and-right straight into the exact shopping bag icon
+          const rp = (u - HOLD_END) / (1 - HOLD_END);
+          const p = easeInOutQuad(rp);
+          const hx = apexDx + (dx - apexDx) * 0.08;
+          const hy = apexDy + (dy - apexDy) * 0.06;
+          tx = hx + (dx - hx) * p;
+          ty = hy + (dy - hy) * p;
+          sc = (APEX_SCALE * 0.94) * (1 - p) + END_SCALE * p;
+          op = rp < 0.62 ? 1 : 1 - smoothstep(0.62, 1.0, rp);
         }
 
         clone.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
