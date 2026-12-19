@@ -11113,7 +11113,7 @@
       clone.style.width = `${modelRect.width}px`;
       clone.style.height = `${modelRect.height}px`;
       clone.style.opacity = '0.98';
-      clone.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+      clone.style.transform = 'translate3d(0px, 0px, 0) scale(0.58)';
       document.body.appendChild(clone);
 
       const startCx = modelRect.left + modelRect.width / 2;
@@ -11123,13 +11123,14 @@
       const dx = endCx - startCx;
       const dy = endCy - startCy;
 
-      // Quadratic Bezier control point for a graceful diagonal arc toward the header bag
-      const sepX = dx * 0.05;
-      const sepY = -18;
-      const ctrlX = dx * 0.38;
-      const ctrlY = dy * 0.56 - 58;
+      // Quadratic Bezier control point matching KRYO reference:
+      // rises smoothly upward first, then curves briskly right into the header bag icon
+      const ctrlX = dx * 0.24;
+      const ctrlY = dy * 0.78 - 32;
 
-      const DURATION = 1600; // Deliberate, cinematic 1,400-1,800ms product flight
+      const DURATION = 680; // Matches KRYO reference (~660-680ms)
+      const START_SCALE = 0.58;
+      const END_SCALE = 0.07;
       const startTime = performance.now();
       let frameCount = 0;
 
@@ -11150,47 +11151,25 @@
         return t * t * (3 - 2 * t);
       };
 
-      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
       function step(now) {
         frameCount += 1;
         const u = Math.max(0, Math.min(1, (now - startTime) / DURATION));
+        const p = easeInOutQuad(u);
+        const inv = 1 - p;
 
-        let tx, ty, sc, rot, op;
+        // Smooth upright upward-then-right Quadratic Bezier directly to exact bag center
+        const tx = 2 * inv * p * ctrlX + p * p * dx;
+        const ty = 2 * inv * p * ctrlY + p * p * dy;
 
-        if (u <= 0.16) {
-          // Phase 1 (0-256ms): Gentle separation & lift off the stationary hero model
-          const p = smoothstep(0, 0.16, u);
-          tx = sepX * p;
-          ty = sepY * p;
-          sc = 1 + 0.035 * p;
-          rot = -2.2 * p;
-          op = 0.98;
-        } else {
-          // Phase 2 & 3 (256-1600ms): Smooth curved diagonal flight with gentle deceleration into bag
-          const rawP = (u - 0.16) / 0.84;
-          const p = easeInOutCubic(rawP);
-          const inv = 1 - p;
+        // Smooth proportional scale down from compact 0.58× hero silhouette to 0.07× bag entry
+        const sc = START_SCALE * (1 - p) + END_SCALE * p;
 
-          // Quadratic Bezier from separation point -> control point -> exact bag center
-          tx = inv * inv * sepX + 2 * inv * p * ctrlX + p * p * dx;
-          ty = inv * inv * sepY + 2 * inv * p * ctrlY + p * p * dy;
+        // Stay crisp and visible through 78% of the arc, then fade gently into the bag
+        const op = u < 0.78 ? 0.98 : 0.98 * (1 - smoothstep(0.78, 1.0, u));
 
-          // Progressive aspect-ratio-preserving scale down; stays recognizable until late in journey
-          sc = 1.035 * (1 - p) + 0.08 * p;
-          // Subtle natural tilt along the arc (no bounce)
-          rot = -2.2 + 9.4 * p;
-
-          // Remain clearly visible until 82% of flight, then fade gently near the bag icon
-          if (u < 0.82) {
-            op = 0.98 - 0.08 * ((u - 0.16) / 0.66);
-          } else {
-            const fadeP = smoothstep(0.82, 1.0, u);
-            op = 0.90 * (1 - fadeP);
-          }
-        }
-
-        clone.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+        clone.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
         clone.style.opacity = op.toFixed(3);
 
         if (u < 1) {
