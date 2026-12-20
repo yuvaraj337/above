@@ -7917,6 +7917,12 @@
       will-change: transform, opacity !important;
     }
 
+    #essentialShirt .essential-shirt-img {
+      opacity: 1 !important;
+      transform-origin: center center !important;
+      will-change: transform !important;
+    }
+
     #essentialShirt .essential-conn-dot {
       transform-box: fill-box;
       transform-origin: center;
@@ -7935,6 +7941,7 @@
       }
       #essentialShirt .essential-head,
       #essentialShirt .essential-shirt-box,
+      #essentialShirt .essential-shirt-img,
       #essentialShirt .essential-floor-shadow,
       #essentialShirt .essential-callout,
       #essentialShirt .essential-conn-line,
@@ -12767,6 +12774,10 @@
 
         const clamp01 = (v) => Math.max(0, Math.min(1, v));
         const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+        const smoothstep = (t) => {
+          const x = clamp01(t);
+          return x * x * (3 - 2 * x);
+        };
 
         function applyProgress(p, enterP) {
           sec.dataset.scrollProgress = p.toFixed(3);
@@ -12778,18 +12789,33 @@
             headEl.style.transform = `translate3d(0, ${(26 * (1 - hProg)).toFixed(1)}px, 0)`;
           }
 
-          // Stage 2: Floating shirt rises upward into anchored showcase with subtle scale & depth
-          const shirtIn = easeOutCubic(clamp01((p + 0.02) / 0.26));
-          const drift = p > 0.26 ? (p - 0.26) * -8 : 0;
+          // Stage 2: Scroll-linked rise, scale, and 3-phase 2D rotation matching reference:
+          // - Enter & rise (p: 0.00 -> 0.24): rise 68 -> 0px, scale 0.86 -> 1.00, rotate -14deg -> 0deg
+          // - Pinned hold & callouts (p: 0.24 -> 0.76): subtle drift & slow sweep 0deg -> +4deg
+          // - Exit / unpin (p: 0.76 -> 1.00): finish sweep +4deg -> +12deg, scale 1.00 -> 0.88
+          const shirtIn = easeOutCubic(clamp01(p / 0.24));
+          const shirtFade = easeOutCubic(clamp01((p + 0.02) / 0.16));
+          const holdP = clamp01((p - 0.24) / (0.76 - 0.24));
+          const exitP = smoothstep((p - 0.76) / (1.00 - 0.76));
+          const drift = p > 0.24 ? (p - 0.24) * -8 : 0;
           const shirtY = (68 * (1 - shirtIn)) + drift;
-          const shirtScale = 0.86 + 0.14 * shirtIn;
+          const shirtScale = (0.86 + 0.14 * shirtIn) * (1 - 0.12 * exitP);
+          const shirtRot = p <= 0.24
+            ? -14 * (1 - shirtIn)
+            : p <= 0.76
+              ? 4 * holdP
+              : 4 + 8 * exitP;
+
           if (shirtBox) {
-            shirtBox.style.opacity = (0.18 + 0.82 * shirtIn).toFixed(3);
+            shirtBox.style.opacity = (0.35 + 0.65 * shirtFade).toFixed(3);
             shirtBox.style.transform = `translate3d(0, ${shirtY.toFixed(1)}px, 0) scale(${shirtScale.toFixed(4)})`;
           }
+          if (shirtImg) {
+            shirtImg.style.transform = `translate3d(0, 0, 0) rotate(${shirtRot.toFixed(2)}deg)`;
+          }
           if (shadowEl) {
-            shadowEl.style.opacity = (0.20 + 0.78 * shirtIn).toFixed(3);
-            shadowEl.style.transform = `scaleX(${(0.68 + 0.32 * shirtIn).toFixed(4)})`;
+            shadowEl.style.opacity = ((0.28 + 0.70 * shirtFade) * (1 - 0.28 * exitP)).toFixed(3);
+            shadowEl.style.transform = `scaleX(${((0.68 + 0.32 * shirtIn) * (1 - 0.14 * exitP)).toFixed(4)})`;
           }
 
           // Stage 3: Sequential individual feature callouts + animated SVG connecting lines + anchor dots
