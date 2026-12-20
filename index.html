@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ABOVA — MENTALITY | Drop 01 FW26</title>
+  <link rel="preload" as="image" href="assets/intro_logo_bg.webp" />
+  <script>
+    (function () {
+      try {
+        var skip = sessionStorage.getItem('abovaIntroPlayed') === '1' ||
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (skip) document.documentElement.classList.add('abova-intro-skip');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -8441,9 +8451,483 @@
     }
     /* ==================== END ESSENTIAL SHIRT NAVY-TO-OLIVE TRANSITION ==================== */
 
+    /* ==================== CINEMATIC LOGO INTRO + DIAGONAL LIGHTNING REVEAL ==================== */
+    html.abova-intro-skip #abovaIntro {
+      display: none !important;
+    }
+
+    html.abova-intro-active,
+    html.abova-intro-active body {
+      overflow: hidden !important;
+    }
+
+    #abovaIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      contain: layout style paint;
+    }
+
+    #abovaIntroCurtain {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      will-change: clip-path, opacity;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+      -webkit-clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    }
+
+    .abova-intro-logo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      opacity: 0;
+      transform: scale(1.045);
+      transform-origin: center center;
+      will-change: opacity, transform, filter;
+      pointer-events: none;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Keep exact monogram proportions uncropped on landscape desktop screens */
+    @media (min-aspect-ratio: 4/5) {
+      .abova-intro-logo {
+        object-fit: contain;
+      }
+      #abovaIntroCurtain::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 38% 36% at 14% 12%, rgba(255, 255, 255, 0.055) 0%, transparent 70%),
+          radial-gradient(ellipse 42% 38% at 88% 88%, rgba(255, 255, 255, 0.065) 0%, transparent 72%);
+      }
+    }
+
+    #abovaIntroSmokeGlow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      background:
+        linear-gradient(126deg, transparent 36%, rgba(255, 255, 255, 0.14) 48%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.12) 52%, transparent 65%);
+      mix-blend-mode: screen;
+    }
+
+    #abovaIntroFlash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: #ffffff;
+      opacity: 0;
+      will-change: opacity;
+      z-index: 3;
+    }
+
+    #abovaIntroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      will-change: opacity;
+    }
+    /* ==================== END CINEMATIC LOGO INTRO + DIAGONAL LIGHTNING REVEAL ==================== */
+
   </style>
 </head>
 <body>
+  <!-- Cinematic First-Visit Logo Intro + Diagonal Lightning Reveal -->
+  <div id="abovaIntro" aria-hidden="true">
+    <div id="abovaIntroCurtain">
+      <img class="abova-intro-logo" id="abovaIntroLogo" src="assets/intro_logo_bg.webp" alt="" decoding="sync" fetchpriority="high" />
+      <div id="abovaIntroSmokeGlow"></div>
+    </div>
+    <canvas id="abovaIntroCanvas"></canvas>
+    <div id="abovaIntroFlash"></div>
+  </div>
+  <script>
+    (function () {
+      var intro = document.getElementById('abovaIntro');
+      if (!intro) return;
+
+      var docEl = document.documentElement;
+      if (docEl.classList.contains('abova-intro-skip')) {
+        intro.remove();
+        return;
+      }
+
+      var curtain = document.getElementById('abovaIntroCurtain');
+      var logoImg = document.getElementById('abovaIntroLogo');
+      var smokeGlow = document.getElementById('abovaIntroSmokeGlow');
+      var flashEl = document.getElementById('abovaIntroFlash');
+      var canvas = document.getElementById('abovaIntroCanvas');
+      var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+
+      var finished = false;
+      var started = false;
+      var W = 0, H = 0, DPR = 1;
+
+      function markPlayed() {
+        try { sessionStorage.setItem('abovaIntroPlayed', '1'); } catch (e) {}
+      }
+
+      function finishIntro() {
+        if (finished) return;
+        finished = true;
+        markPlayed();
+        docEl.classList.remove('abova-intro-active');
+        intro.style.pointerEvents = 'none';
+        intro.style.opacity = '0';
+        window.removeEventListener('resize', resizeCanvas);
+        if (intro.parentNode) intro.parentNode.removeChild(intro);
+      }
+
+      // Hard failsafe so homepage is always revealed even if rAF/image stalls
+      var failsafeTimer = setTimeout(finishIntro, 3300);
+
+      docEl.classList.add('abova-intro-active');
+
+      function resizeCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth || docEl.clientWidth || 390;
+        H = window.innerHeight || docEl.clientHeight || 844;
+        canvas.width = Math.max(1, Math.round(W * DPR));
+        canvas.height = Math.max(1, Math.round(H * DPR));
+        if (ctx) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Deterministic PRNG for crisp, organic, reproducible branching bolts
+      function mulberry32(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Build jagged electrical polyline via midpoint displacement
+      function buildJaggedSegment(x1, y1, x2, y2, disp, depth, rand) {
+        var pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+        var d = disp;
+        for (var pass = 0; pass < depth; pass++) {
+          var next = [pts[0]];
+          var dx = x2 - x1, dy = y2 - y1;
+          var len = Math.hypot(dx, dy) || 1;
+          var nx = -dy / len, ny = dx / len;
+          for (var i = 0; i < pts.length - 1; i++) {
+            var p0 = pts[i], p1 = pts[i + 1];
+            var off = (rand() - 0.5) * 2 * d;
+            next.push({ x: (p0.x + p1.x) * 0.5 + nx * off, y: (p0.y + p1.y) * 0.5 + ny * off });
+            next.push(p1);
+          }
+          pts = next;
+          d *= 0.54;
+        }
+        return pts;
+      }
+
+      // Compute normalized line intersection with the viewport for exact diagonal reveal:
+      // Cut line equation: x * nx + y * ny = c   (normal pointing toward bottom-right)
+      var ANGLE_SLOPE_X = 0.72; // Matches Asset 3 diagonal angle (top-right -> bottom-left)
+      var ANGLE_SLOPE_Y = 1.0;
+
+      function lineSegmentInViewport(cNorm) {
+        // Line: ANGLE_SLOPE_X * (x/W) + ANGLE_SLOPE_Y * (y/H) = cNorm
+        var pts = [];
+        var eps = 1e-6;
+        // x = 0 -> y/H = cNorm / Y
+        var y0 = cNorm / ANGLE_SLOPE_Y;
+        if (y0 >= -eps && y0 <= 1 + eps) pts.push({ x: 0, y: Math.max(0, Math.min(1, y0)) * H });
+        // x = W -> y/H = (cNorm - X) / Y
+        var y1 = (cNorm - ANGLE_SLOPE_X) / ANGLE_SLOPE_Y;
+        if (y1 >= -eps && y1 <= 1 + eps) pts.push({ x: W, y: Math.max(0, Math.min(1, y1)) * H });
+        // y = 0 -> x/W = cNorm / X
+        var x0 = cNorm / ANGLE_SLOPE_X;
+        if (x0 > eps && x0 < 1 - eps) pts.push({ x: x0 * W, y: 0 });
+        // y = H -> x/W = (cNorm - Y) / X
+        var x1 = (cNorm - ANGLE_SLOPE_Y) / ANGLE_SLOPE_X;
+        if (x1 > eps && x1 < 1 - eps) pts.push({ x: x1 * W, y: H });
+
+        if (pts.length < 2) return null;
+        // Order from upper-right (higher x, lower y) to lower-left (lower x, higher y)
+        pts.sort(function (a, b) { return b.x - a.x; });
+        return { pStart: pts[0], pEnd: pts[pts.length - 1] };
+      }
+
+      // Compute CSS clip-path keeping ONLY the bottom-right half (x*X/W + y*Y/H >= cNorm)
+      function buildCurtainPolygon(cNorm) {
+        var corners = [
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+          { x: 1, y: 1 },
+          { x: 0, y: 1 }
+        ];
+        function val(p) { return ANGLE_SLOPE_X * p.x + ANGLE_SLOPE_Y * p.y - cNorm; }
+        var out = [];
+        for (var i = 0; i < corners.length; i++) {
+          var a = corners[i];
+          var b = corners[(i + 1) % corners.length];
+          var va = val(a), vb = val(b);
+          if (va >= 0) out.push(a);
+          if ((va >= 0 && vb < 0) || (va < 0 && vb >= 0)) {
+            var t = va / (va - vb);
+            out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+          }
+        }
+        if (out.length < 3) return 'polygon(0% 0%, 0% 0%, 0% 0%)';
+        return 'polygon(' + out.map(function (p) {
+          return (p.x * 100).toFixed(2) + '% ' + (p.y * 100).toFixed(2) + '%';
+        }).join(', ') + ')';
+      }
+
+      // Pre-generate primary bolt, upper-right fork, branches, and sparks (pure white palette)
+      var primaryRand = mulberry32(20261220);
+      var sparkSeeds = [];
+      for (var s = 0; s < 34; s++) {
+        sparkSeeds.push({
+          t: 0.04 + primaryRand() * 0.92,
+          side: primaryRand() < 0.5 ? -1 : 1,
+          dist: 12 + primaryRand() * 54,
+          len: 6 + primaryRand() * 14,
+          angOff: (primaryRand() - 0.5) * 0.9,
+          life: 0.35 + primaryRand() * 0.65,
+          size: 0.8 + primaryRand() * 1.4
+        });
+      }
+
+      // Draw pure white electrical stroke with multi-layer luminous bloom (no blue/purple tint)
+      function strokeBolt(pts, width, alpha, progress, bloomScale) {
+        if (!ctx || pts.length < 2 || alpha <= 0.005 || progress <= 0.001) return;
+        var count = Math.max(2, Math.floor((pts.length - 1) * progress) + 1);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        function tracePath() {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (var i = 1; i < count; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        // Wide soft atmospheric white glow
+        tracePath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.14 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width * (7.2 * bloomScale);
+        ctx.stroke();
+
+        // Mid luminous halo
+        tracePath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.34 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width * (3.1 * bloomScale);
+        ctx.stroke();
+
+        // Sharp pure-white core
+        tracePath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(1, 0.98 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderLightningAt(pStart, pEnd, drawProg, alpha, seed, branchScale, bloomScale) {
+        if (!ctx || alpha <= 0.005) return;
+        var rand = mulberry32(seed);
+        var len = Math.hypot(pEnd.x - pStart.x, pEnd.y - pStart.y);
+        var disp = Math.min(48, Math.max(18, len * 0.036));
+        var main = buildJaggedSegment(pStart.x, pStart.y, pEnd.x, pEnd.y, disp, 6, rand);
+        var coreW = Math.max(2.2, Math.min(4.2, Math.min(W, H) * 0.0072));
+        strokeBolt(main, coreW, alpha, drawProg, bloomScale);
+
+        // Secondary organic electrical forks & upper-right split branch matching Asset 3
+        var branchIdx = [0.16, 0.30, 0.44, 0.58, 0.72, 0.84];
+        var nx = -(pEnd.y - pStart.y) / (len || 1);
+        var ny = (pEnd.x - pStart.x) / (len || 1);
+        var tx = (pEnd.x - pStart.x) / (len || 1);
+        var ty = (pEnd.y - pStart.y) / (len || 1);
+
+        for (var b = 0; b < branchIdx.length; b++) {
+          var bt = branchIdx[b];
+          if (drawProg < bt) continue;
+          var idx = Math.min(main.length - 1, Math.floor(bt * (main.length - 1)));
+          var origin = main[idx];
+          var side = (b % 2 === 0 ? -1 : 1);
+          var blen = len * (0.09 + rand() * 0.13) * branchScale;
+          var ex = origin.x + tx * blen * 0.78 + nx * side * blen * (0.36 + rand() * 0.32);
+          var ey = origin.y + ty * blen * 0.78 + ny * side * blen * (0.36 + rand() * 0.32);
+          var bPts = buildJaggedSegment(origin.x, origin.y, ex, ey, Math.max(8, blen * 0.14), 4, rand);
+          var bProg = Math.min(1, (drawProg - bt) * 5.2);
+          strokeBolt(bPts, coreW * (0.34 + rand() * 0.14), alpha * 0.86, bProg, 0.85);
+        }
+
+        // Crisp brief white electrical sparks trailing along the bolt
+        ctx.save();
+        for (var k = 0; k < sparkSeeds.length; k++) {
+          var sp = sparkSeeds[k];
+          if (sp.t > drawProg) continue;
+          var sIdx = Math.min(main.length - 1, Math.floor(sp.t * (main.length - 1)));
+          var spOrig = main[sIdx];
+          var spread = sp.dist * (0.65 + 0.35 * (1 - alpha));
+          var sx = spOrig.x + nx * sp.side * spread;
+          var sy = spOrig.y + ny * sp.side * spread;
+          var sAlpha = alpha * sp.life * (0.65 + 0.35 * Math.sin(seed + k));
+          ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.max(0, Math.min(1, sAlpha)).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function smoothstep(e0, e1, x) {
+        var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+      var TOTAL_MS = 2300;
+      var startTs = 0;
+
+      function tick(now) {
+        if (finished) return;
+        if (!startTs) startTs = now;
+        var t = now - startTs;
+
+        if (ctx) ctx.clearRect(0, 0, W, H);
+
+        // STAGE 1: LOGO APPEARS (0 - 700 ms) — pure black -> Asset 1 metallic monogram fades in, no lightning
+        if (t < 700) {
+          var lIn = easeOutCubic(Math.min(1, t / 560));
+          logoImg.style.opacity = lIn.toFixed(3);
+          logoImg.style.transform = 'scale(' + (1.045 - 0.045 * lIn).toFixed(4) + ')';
+          smokeGlow.style.opacity = '0';
+          flashEl.style.opacity = '0';
+        }
+        // STAGE 2: LIGHTNING STRIKE (700 - 1400 ms) — sharp white bolt slashes top-right -> bottom-left across emblem
+        else if (t < 1400) {
+          logoImg.style.opacity = '1';
+          logoImg.style.transform = 'scale(1)';
+
+          var sProg = Math.min(1, (t - 700) / 310);
+          var drawProg = easeOutCubic(sProg);
+          // Realistic high-voltage restrike flicker pulses
+          var flicker = 1.0;
+          if (t > 1010 && t < 1075) flicker = 0.28;
+          else if (t >= 1075 && t < 1185) flicker = 1.05;
+          else if (t >= 1185 && t < 1245) flicker = 0.36;
+          else if (t >= 1245 && t < 1355) flicker = 1.08;
+          else if (t >= 1355) flicker = 1.2;
+
+          // Center slash crossing the ABOVA A emblem (exact Asset 3 diagonal angle)
+          var cMain = 0.94;
+          var seg = lineSegmentInViewport(cMain);
+          if (seg) {
+            renderLightningAt(
+              seg.pStart, seg.pEnd,
+              drawProg,
+              Math.min(1, flicker),
+              701 + Math.floor(t / 70) * 17,
+              1.05,
+              1.15
+            );
+            // Distinct high-energy upper-right secondary fork matching Asset 3
+            renderLightningAt(
+              { x: W * 1.01, y: H * 0.14 },
+              { x: W * 0.64, y: H * 0.50 },
+              Math.min(1, Math.max(0, (drawProg - 0.12) * 1.35)),
+              Math.min(0.88, flicker * 0.72),
+              913 + Math.floor(t / 90) * 11,
+              0.55,
+              0.68
+            );
+          }
+
+          // Smoke briefly illuminates around the strike (pure white screen glow)
+          var glowAmt = (t < 1010 ? sProg * 0.78 : flicker * 0.72);
+          smokeGlow.style.opacity = Math.min(0.9, glowAmt).toFixed(3);
+          // Sharp brief white flash right as bolt finishes cutting across the emblem
+          var preCutFlash = (t >= 1345) ? smoothstep(1345, 1400, t) * 0.32 : (t >= 980 && t <= 1030 ? 0.14 : 0);
+          flashEl.style.opacity = preCutFlash.toFixed(3);
+        }
+        // STAGE 3: HOMEPAGE REVEAL (1400 - 2300 ms) — diagonal lightning slash cuts open the intro curtain
+        else if (t < TOTAL_MS) {
+          var r = (t - 1400) / (TOTAL_MS - 1400); // 0 -> 1 over 900ms
+          var revEase = easeInOutCubic(Math.min(1, r / 0.88)); // clear corner by ~2190ms, glow settles by 2300ms
+          var maxC = ANGLE_SLOPE_X + ANGLE_SLOPE_Y + 0.12;
+          var cNow = -0.06 + maxC * revEase;
+
+          // Clip the black logo overlay cleanly along the exact moving diagonal cut boundary
+          var poly = buildCurtainPolygon(cNow);
+          curtain.style.clipPath = poly;
+          curtain.style.webkitClipPath = poly;
+
+          // Fade remaining smoke smoothly in the final 25%
+          var tailFade = r > 0.72 ? 1 - smoothstep(0.72, 1.0, r) : 1;
+          logoImg.style.opacity = tailFade.toFixed(3);
+          smokeGlow.style.opacity = (0.55 * (1 - r)).toFixed(3);
+
+          // Brief bright white flash along the cut boundary fading rapidly
+          var cutFlash = r < 0.16 ? 0.32 * (1 - r / 0.16) : 0;
+          flashEl.style.opacity = cutFlash.toFixed(3);
+
+          // Ride the luminous jagged lightning seam RIGHT along the moving diagonal reveal edge
+          var cutSeg = lineSegmentInViewport(cNow);
+          if (cutSeg && r < 0.96) {
+            var seamAlpha = r < 0.76 ? 1 : 1 - smoothstep(0.76, 0.96, r);
+            renderLightningAt(
+              cutSeg.pStart, cutSeg.pEnd,
+              1,
+              seamAlpha,
+              1401 + Math.floor(t / 55) * 23,
+              0.75,
+              1.35
+            );
+          }
+        } else {
+          clearTimeout(failsafeTimer);
+          finishIntro();
+          return;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function startSequence() {
+        if (started || finished) return;
+        started = true;
+        requestAnimationFrame(tick);
+      }
+
+      // Start as soon as the 21 KB intro logo asset is ready (never wait > 350ms or for page videos/sections)
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        startSequence();
+      } else {
+        logoImg.addEventListener('load', startSequence, { once: true });
+        logoImg.addEventListener('error', startSequence, { once: true });
+        setTimeout(startSequence, 350);
+      }
+    })();
+  </script>
   <!-- Sticky Header -->
   <header class="site-header" id="siteHeader">
     <div class="nav-inner">
