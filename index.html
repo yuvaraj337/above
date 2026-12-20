@@ -8502,10 +8502,17 @@
       -webkit-backface-visibility: hidden;
     }
 
-    /* Keep exact monogram proportions uncropped on landscape desktop screens */
+    /* Keep exact monogram proportions uncropped & seamless on landscape desktop screens */
     @media (min-aspect-ratio: 4/5) {
       .abova-intro-logo {
-        object-fit: contain;
+        width: min(100vw, 56.28vh);
+        height: 100%;
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        object-fit: cover;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
       }
       #abovaIntroCurtain::before {
         content: '';
@@ -8513,8 +8520,8 @@
         inset: 0;
         pointer-events: none;
         background:
-          radial-gradient(ellipse 38% 36% at 14% 12%, rgba(255, 255, 255, 0.055) 0%, transparent 70%),
-          radial-gradient(ellipse 42% 38% at 88% 88%, rgba(255, 255, 255, 0.065) 0%, transparent 72%);
+          radial-gradient(ellipse 36% 34% at 16% 12%, rgba(255, 255, 255, 0.05) 0%, transparent 72%),
+          radial-gradient(ellipse 40% 36% at 86% 88%, rgba(255, 255, 255, 0.06) 0%, transparent 74%);
       }
     }
 
@@ -8716,34 +8723,39 @@
         });
       }
 
-      // Draw pure white electrical stroke with multi-layer luminous bloom (no blue/purple tint)
+      // Draw pure white electrical stroke with soft feathered luminous bloom (no hard edges, no blue/purple)
       function strokeBolt(pts, width, alpha, progress, bloomScale) {
         if (!ctx || pts.length < 2 || alpha <= 0.005 || progress <= 0.001) return;
         var count = Math.max(2, Math.floor((pts.length - 1) * progress) + 1);
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = 'lighter';
         function tracePath() {
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
           for (var i = 1; i < count; i++) ctx.lineTo(pts[i].x, pts[i].y);
         }
-        // Wide soft atmospheric white glow
+        // Pass 1: Wide soft feathered atmospheric bloom
         tracePath();
-        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.14 * alpha).toFixed(3) + ')';
-        ctx.lineWidth = width * (7.2 * bloomScale);
+        ctx.shadowColor = 'rgba(255, 255, 255, ' + Math.min(1, 0.90 * alpha).toFixed(3) + ')';
+        ctx.shadowBlur = Math.round(34 * bloomScale);
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.28 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width * 2.8;
         ctx.stroke();
 
-        // Mid luminous halo
+        // Pass 2: Tight intense electrical halo
         tracePath();
-        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.34 * alpha).toFixed(3) + ')';
-        ctx.lineWidth = width * (3.1 * bloomScale);
+        ctx.shadowBlur = Math.round(14 * bloomScale);
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.62 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width * 1.45;
         ctx.stroke();
 
-        // Sharp pure-white core
+        // Pass 3: Razor-sharp incandescent white core
         tracePath();
-        ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(1, 0.98 * alpha).toFixed(3) + ')';
-        ctx.lineWidth = width;
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(1, 1.0 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = width * 0.95;
         ctx.stroke();
         ctx.restore();
       }
