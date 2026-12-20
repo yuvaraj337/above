@@ -3233,6 +3233,14 @@
       filter: sepia(0.24) hue-rotate(315deg) saturate(1.25) brightness(0.94);
     }
 
+    .pdp-bg-backdrop[data-tone="charcoal"] {
+      filter: brightness(1.06) contrast(0.98) saturate(0.75);
+    }
+
+    .pdp-bg-backdrop[data-tone="slate"] {
+      filter: sepia(0.14) hue-rotate(175deg) saturate(0.95) brightness(1.02);
+    }
+
     /* Staggered editorial entrance for PDP chrome & details */
     .pdp-thumb-rail,
     .pdp-gallery-meta,
@@ -10501,18 +10509,18 @@
         pdpModelImage: 'assets/pdp_model_core_logo.webp',
         pdpColors: [
           { id: 'black', name: 'Black', hex: '#0d0e11', image: 'assets/pdp_model_core_logo.webp', thumb: 'assets/thumb_black.png' },
-          { id: 'white', name: 'White', hex: '#f5f5f3', image: 'assets/hero_model_bone.webp', thumb: 'assets/thumb_bone.png' },
-          { id: 'olive', name: 'Olive', hex: '#4f5830', image: 'assets/hero_model_olive.webp', thumb: 'assets/thumb_olive.png' },
-          { id: 'navy', name: 'Navy', hex: '#1e2740', image: 'assets/pdp_model_core_logo.webp', thumb: 'assets/thumb_black.png' },
-          { id: 'beige', name: 'Beige', hex: '#dfd3c3', image: 'assets/hero_model_bone.webp', thumb: 'assets/thumb_bone.png' },
-          { id: 'charcoal', name: 'Charcoal', hex: '#2e3138', image: 'assets/pdp_model_core_logo.webp', thumb: 'assets/thumb_black.png' },
-          { id: 'burgundy', name: 'Burgundy', hex: '#5b1f27', image: 'assets/pdp_model_core_logo.webp', thumb: 'assets/thumb_black.png' },
-          { id: 'slate', name: 'Slate', hex: '#55606e', image: 'assets/pdp_model_core_logo.webp', thumb: 'assets/thumb_black.png' }
+          { id: 'white', name: 'White', hex: '#f5f5f3', image: 'assets/pdp_core_white.webp', thumb: 'assets/thumb_bone.png' },
+          { id: 'olive', name: 'Olive', hex: '#4f5830', image: 'assets/pdp_core_olive.webp', thumb: 'assets/thumb_olive.png' },
+          { id: 'navy', name: 'Navy', hex: '#1e2740', image: 'assets/pdp_core_navy.webp', thumb: 'assets/thumb_black.png' },
+          { id: 'beige', name: 'Beige', hex: '#dfd3c3', image: 'assets/pdp_core_beige.webp', thumb: 'assets/thumb_bone.png' },
+          { id: 'charcoal', name: 'Charcoal', hex: '#3f444d', image: 'assets/pdp_core_charcoal.webp', thumb: 'assets/thumb_black.png' },
+          { id: 'burgundy', name: 'Burgundy', hex: '#5b1f27', image: 'assets/pdp_core_burgundy.webp', thumb: 'assets/thumb_black.png' },
+          { id: 'slate', name: 'Slate', hex: '#55606e', image: 'assets/pdp_core_slate.webp', thumb: 'assets/thumb_black.png' }
         ],
         swatches: [
           { id: 'black', name: 'Black', hex: '#111214', image: 'assets/nc_model_core_logo.webp', isCutout: true, thumb: 'assets/thumb_black.png' },
-          { id: 'white', name: 'Bone White', hex: '#EAE9E4', image: 'assets/hero_model_bone.webp', isCutout: true, thumb: 'assets/thumb_bone.png' },
-          { id: 'olive', name: 'Olive', hex: '#4B5332', image: 'assets/hero_model_olive.webp', isCutout: true, thumb: 'assets/thumb_olive.png' }
+          { id: 'white', name: 'Bone White', hex: '#EAE9E4', image: 'assets/pdp_core_white.webp', isCutout: true, thumb: 'assets/thumb_bone.png' },
+          { id: 'olive', name: 'Olive', hex: '#4B5332', image: 'assets/pdp_core_olive.webp', isCutout: true, thumb: 'assets/thumb_olive.png' }
         ]
       },
       {
@@ -10524,8 +10532,8 @@
         featured: true,
         swatches: [
           { id: 'bone-white', name: 'Bone White', hex: '#F3F2EE', image: 'assets/nc_model_above_graphic.webp', isCutout: true, thumb: 'assets/thumb_bone.png' },
-          { id: 'black', name: 'Black', hex: '#111214', image: 'assets/hero_model_black.webp', isCutout: true, thumb: 'assets/thumb_black.png' },
-          { id: 'olive', name: 'Olive', hex: '#4B5332', image: 'assets/hero_model_olive.webp', isCutout: true, thumb: 'assets/thumb_olive.png' }
+          { id: 'black', name: 'Black', hex: '#111214', image: 'assets/pdp_above_black.webp', isCutout: true, thumb: 'assets/thumb_black.png' },
+          { id: 'olive', name: 'Olive', hex: '#4B5332', image: 'assets/pdp_above_olive.webp', isCutout: true, thumb: 'assets/thumb_olive.png' }
         ]
       },
       {
@@ -12110,6 +12118,14 @@
       state.pdpShowExtraColors = false;
 
       const activeColor = getPdpActiveColor(product);
+      // Preload all colourway images for this product so swatch taps switch instantaneously
+      getPdpColors(product).forEach(c => {
+        if (c.image) {
+          const pre = new Image();
+          pre.decoding = 'async';
+          pre.src = c.image;
+        }
+      });
       els.pdpImage.src = activeColor.image;
       els.pdpImage.alt = `${product.name} in ${activeColor.name}`;
       updatePdpBgTone(activeColor.id);
