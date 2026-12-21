@@ -3018,11 +3018,23 @@
       inset: 0;
       z-index: 0;
       background-color: #111214;
-      background-image: url('assets/pdp_bg_abova.webp');
-      background-size: cover;
-      background-position: center 18%;
-      background-repeat: no-repeat;
       pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pdp-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 22%;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 420ms var(--ease-editorial);
+      will-change: opacity;
+    }
+
+    .pdp-bg-layer.is-active {
+      opacity: 1;
     }
 
     .pdp-bg-scrim {
@@ -3030,13 +3042,30 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
+      transition: opacity 380ms var(--ease-editorial), background 380ms var(--ease-editorial);
       background: linear-gradient(
         180deg,
-        rgba(14, 15, 18, 0.52) 0%,
-        rgba(14, 15, 18, 0.06) 24%,
-        rgba(14, 15, 18, 0.22) 52%,
-        rgba(12, 13, 16, 0.86) 72%,
-        rgba(12, 13, 16, 0.97) 100%
+        rgba(14, 15, 18, 0.48) 0%,
+        rgba(14, 15, 18, 0.04) 24%,
+        rgba(14, 15, 18, 0.14) 50%,
+        rgba(12, 13, 16, 0.84) 72%,
+        rgba(12, 13, 16, 0.96) 100%
+      );
+    }
+
+    .pdp-bg-scrim[data-tone="white"],
+    .pdp-bg-scrim[data-tone="bone-white"],
+    .pdp-bg-scrim[data-tone="mentality-bone-white"],
+    .pdp-bg-scrim[data-tone="beige"] {
+      background: linear-gradient(
+        180deg,
+        rgba(20, 22, 26, 0.46) 0%,
+        rgba(20, 22, 26, 0.02) 18%,
+        rgba(20, 22, 26, 0.00) 39%,
+        rgba(14, 15, 18, 0.56) 53%,
+        rgba(12, 13, 16, 0.86) 66%,
+        rgba(12, 13, 16, 0.96) 80%,
+        rgba(12, 13, 16, 0.98) 100%
       );
     }
 
@@ -3213,32 +3242,7 @@
     }
 
     .pdp-bg-backdrop {
-      transition: filter 420ms var(--ease-editorial);
-    }
-
-    .pdp-bg-backdrop[data-tone="white"],
-    .pdp-bg-backdrop[data-tone="beige"] {
-      filter: brightness(1.12) contrast(0.96);
-    }
-
-    .pdp-bg-backdrop[data-tone="olive"] {
-      filter: sepia(0.28) hue-rotate(42deg) saturate(1.15) brightness(0.96);
-    }
-
-    .pdp-bg-backdrop[data-tone="navy"] {
-      filter: sepia(0.18) hue-rotate(190deg) saturate(1.2) brightness(0.94);
-    }
-
-    .pdp-bg-backdrop[data-tone="burgundy"] {
-      filter: sepia(0.24) hue-rotate(315deg) saturate(1.25) brightness(0.94);
-    }
-
-    .pdp-bg-backdrop[data-tone="charcoal"] {
-      filter: brightness(1.06) contrast(0.98) saturate(0.75);
-    }
-
-    .pdp-bg-backdrop[data-tone="slate"] {
-      filter: sepia(0.14) hue-rotate(175deg) saturate(0.95) brightness(1.02);
+      background-color: #111214;
     }
 
     /* Staggered editorial entrance for PDP chrome & details */
@@ -10199,7 +10203,10 @@
 
   <!-- Full-Screen ABOVA Product Detail Page (PDP) -->
   <div class="pdp-page" id="pdpPage" role="dialog" aria-modal="true" aria-labelledby="pdpTitle" aria-hidden="true">
-    <div class="pdp-bg-backdrop" aria-hidden="true"></div>
+    <div class="pdp-bg-backdrop" aria-hidden="true">
+      <div class="pdp-bg-layer is-active" data-pdp-bg-layer="a" style="background-image:url('assets/hero_bg_black.webp')"></div>
+      <div class="pdp-bg-layer" data-pdp-bg-layer="b"></div>
+    </div>
     <div class="pdp-bg-scrim" aria-hidden="true"></div>
 
     <header class="pdp-header">
@@ -12022,9 +12029,57 @@
     let pdpTouchStartX = 0;
     let pdpTouchStartY = 0;
 
+    const PDP_BG_MAP = {
+      'black': 'assets/hero_bg_black.webp',
+      'mentality-black': 'assets/hero_bg_black.webp',
+      'white': 'assets/hero_bg_bone.webp',
+      'bone-white': 'assets/hero_bg_bone.webp',
+      'mentality-bone-white': 'assets/hero_bg_bone.webp',
+      'olive': 'assets/hero_bg_olive.webp',
+      'mentality-olive': 'assets/hero_bg_olive.webp',
+      'navy': 'assets/pdp_bg_navy.webp',
+      'beige': 'assets/pdp_bg_beige.webp',
+      'charcoal': 'assets/pdp_bg_charcoal.webp',
+      'burgundy': 'assets/pdp_bg_burgundy.webp',
+      'slate': 'assets/pdp_bg_slate.webp'
+    };
+
+    let pdpBgActiveLayer = 'a';
+    let pdpBgCurrentSrc = 'assets/hero_bg_black.webp';
+
     function updatePdpBgTone(colorId) {
+      const id = colorId || 'black';
       const backdrop = els.pdpPage.querySelector('.pdp-bg-backdrop');
-      if (backdrop) backdrop.setAttribute('data-tone', colorId || 'black');
+      const scrim = els.pdpPage.querySelector('.pdp-bg-scrim');
+      if (backdrop) backdrop.setAttribute('data-tone', id);
+      if (scrim) scrim.setAttribute('data-tone', id);
+
+      const nextSrc = PDP_BG_MAP[id] || 'assets/hero_bg_black.webp';
+      if (!backdrop || nextSrc === pdpBgCurrentSrc) return;
+
+      const layerA = backdrop.querySelector('[data-pdp-bg-layer="a"]');
+      const layerB = backdrop.querySelector('[data-pdp-bg-layer="b"]');
+      if (!layerA || !layerB) return;
+
+      const incoming = pdpBgActiveLayer === 'a' ? layerB : layerA;
+      const outgoing = pdpBgActiveLayer === 'a' ? layerA : layerB;
+      incoming.style.backgroundImage = `url('${nextSrc}')`;
+      if (reducedMotionQuery.matches || !els.pdpPage.classList.contains('is-open')) {
+        incoming.style.transition = 'none';
+        outgoing.style.transition = 'none';
+        incoming.classList.add('is-active');
+        outgoing.classList.remove('is-active');
+        void incoming.offsetWidth;
+        incoming.style.transition = '';
+        outgoing.style.transition = '';
+      } else {
+        requestAnimationFrame(() => {
+          incoming.classList.add('is-active');
+          outgoing.classList.remove('is-active');
+        });
+      }
+      pdpBgActiveLayer = pdpBgActiveLayer === 'a' ? 'b' : 'a';
+      pdpBgCurrentSrc = nextSrc;
     }
 
     function runSharedCardToPdpTransition(sourceImgEl, imageSrc) {
@@ -12118,12 +12173,18 @@
       state.pdpShowExtraColors = false;
 
       const activeColor = getPdpActiveColor(product);
-      // Preload all colourway images for this product so swatch taps switch instantaneously
+      // Preload all colourway model & background images for this product so swatch taps switch instantaneously
       getPdpColors(product).forEach(c => {
         if (c.image) {
           const pre = new Image();
           pre.decoding = 'async';
           pre.src = c.image;
+        }
+        const bgSrc = PDP_BG_MAP[c.id];
+        if (bgSrc) {
+          const preBg = new Image();
+          preBg.decoding = 'async';
+          preBg.src = bgSrc;
         }
       });
       els.pdpImage.src = activeColor.image;
