@@ -8593,6 +8593,34 @@
   </div>
   <script>
     (function () {
+      // One gentle pattern per page, independent of audio and the first-visit animation.
+      function initOpeningVibration() {
+        if (typeof navigator.vibrate !== 'function' ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+
+        var gestures = ['pointerup', 'touchend', 'click'];
+        function play(event) {
+          if (document.hidden || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+
+          // Match the intro's 700 ms beats with short pulses and long rests.
+          try {
+            if (!navigator.vibrate([10, 690, 14, 686, 10]) && !event) return;
+          } catch (e) {
+            if (!event) return;
+          }
+          gestures.forEach(function (name) {
+            document.removeEventListener(name, play, true);
+          });
+        }
+
+        // Touch browsers usually grant activation on release, after touchstart.
+        gestures.forEach(function (name) {
+          document.addEventListener(name, play, { capture: true, passive: true });
+        });
+        play();
+      }
+      initOpeningVibration();
+
       var intro = document.getElementById('abovaIntro');
       if (!intro) return;
 
@@ -8617,37 +8645,11 @@
       var started = false;
       var W = 0, H = 0, DPR = 1;
 
-      // ==================== CINEMATIC WEB AUDIO + HAPTIC ENGINE ====================
+      // ==================== CINEMATIC WEB AUDIO ====================
       var audioCtx = null;
       var audioScheduled = false;
       var audioCloseTimer = null;
-      var vibTimers = [];
-      var vibFired = { logo: false, strike: false, split: false };
       var masterGainNode = null;
-
-      function canVibrate() {
-        return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !document.hidden;
-      }
-
-      function safeVibrate(pattern) {
-        if (!canVibrate()) return false;
-        try { return navigator.vibrate(pattern); } catch (e) { return false; }
-      }
-
-      function clearHaptics() {
-        while (vibTimers.length) {
-          clearTimeout(vibTimers.pop());
-        }
-        try { if (canVibrate()) navigator.vibrate(0); } catch (e) {}
-      }
-
-      function triggerHapticCue(name) {
-        if (vibFired[name] || document.hidden) return;
-        vibFired[name] = true;
-        if (name === 'logo') safeVibrate(24);
-        else if (name === 'strike') safeVibrate([65, 32, 48, 28, 85]);
-        else if (name === 'split') safeVibrate([130, 38, 72, 40, 46]);
-      }
 
       function createNoiseBuffer(ac, seconds, type) {
         var len = Math.max(1, Math.floor(ac.sampleRate * seconds));
@@ -8950,10 +8952,6 @@
             scheduleIntroAudio(elapsed);
           }
         } catch (e) {}
-        // Sync haptic pulse immediately on tap based on current stage
-        if (elapsed < 700) safeVibrate(24);
-        else if (elapsed < 1400) safeVibrate([65, 32, 48, 28, 85]);
-        else safeVibrate([130, 38, 72, 40, 46]);
       }
 
       intro.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
@@ -8961,14 +8959,13 @@
 
       document.addEventListener('visibilitychange', function onVis() {
         if (document.hidden) {
-          clearHaptics();
           if (masterGainNode && audioCtx && audioCtx.state === 'running') {
             try { masterGainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04); } catch (e) {}
           }
         }
         if (finished) document.removeEventListener('visibilitychange', onVis);
       });
-      // ==================== END CINEMATIC WEB AUDIO + HAPTIC ENGINE ====================
+      // ==================== END CINEMATIC WEB AUDIO ====================
 
       function markPlayed() {
         try { sessionStorage.setItem('abovaIntroPlayed', '1'); } catch (e) {}
@@ -8978,7 +8975,6 @@
         if (finished) return;
         finished = true;
         markPlayed();
-        clearHaptics();
         intro.removeEventListener('pointerdown', unlockAudioOnGesture);
         intro.removeEventListener('touchstart', unlockAudioOnGesture);
         // Note: if audio never started before intro ended, close idle context cleanly
@@ -9231,7 +9227,6 @@
 
         // STAGE 1: LOGO APPEARS (0 - 700 ms) — pure black -> seamless metallic monogram fades in, no lightning
         if (t < 700) {
-          triggerHapticCue('logo');
           var lIn = easeOutCubic(Math.min(1, t / 560));
           setBothLogos(lIn, 1.045 - 0.045 * lIn);
           setBothGlows(0);
@@ -9241,7 +9236,6 @@
         }
         // STAGE 2: LIGHTNING STRIKE (700 - 1400 ms) — sharp white bolt slashes exact top-right (W,0) -> bottom-left (0,H)
         else if (t < 1400) {
-          triggerHapticCue('strike');
           setBothLogos(1, 1);
 
           var sProg = Math.min(1, (t - 700) / 310);
@@ -9284,7 +9278,6 @@
         }
         // STAGE 3: TWO-TRIANGLE SPLIT REVEAL (1400 - 2300 ms) — logo & screen split cleanly into two triangles
         else if (t < TOTAL_MS) {
-          triggerHapticCue('split');
           var r = (t - 1400) / (TOTAL_MS - 1400); // 0 -> 1 over 900ms
           var splitEase = easeInOutCubic(Math.min(1, r / 0.90));
 
@@ -9344,7 +9337,7 @@
       function startSequence() {
         if (started || finished) return;
         started = true;
-        // Attempt immediate cinematic audio & vibration automatically on open
+        // Start the existing audio when the browser permits it
         scheduleIntroAudio(0);
         requestAnimationFrame(tick);
       }
