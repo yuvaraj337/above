@@ -8583,6 +8583,38 @@
       z-index: 2;
       will-change: opacity;
     }
+
+    #abovaIntroSoundChip {
+      position: absolute;
+      left: 50%;
+      bottom: max(28px, env(safe-area-inset-bottom, 20px));
+      transform: translate3d(-50%, 0, 0);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(12, 12, 14, 0.62);
+      color: rgba(255, 255, 255, 0.90);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+      cursor: pointer;
+    }
+
+    #abovaIntroSoundChip.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
     /* ==================== END CINEMATIC LOGO INTRO + DIAGONAL LIGHTNING REVEAL ==================== */
 
   </style>
@@ -8600,6 +8632,14 @@
     </div>
     <canvas id="abovaIntroCanvas"></canvas>
     <div id="abovaIntroFlash"></div>
+    <button type="button" id="abovaIntroSoundChip" aria-label="Enable intro sound and vibration">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>Tap for sound</span>
+    </button>
   </div>
   <script>
     (function () {
@@ -8620,12 +8660,365 @@
       var glowBR = document.getElementById('abovaIntroGlowBR');
       var logoImg = logoTL;
       var flashEl = document.getElementById('abovaIntroFlash');
+      var soundChip = document.getElementById('abovaIntroSoundChip');
       var canvas = document.getElementById('abovaIntroCanvas');
       var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
 
       var finished = false;
       var started = false;
       var W = 0, H = 0, DPR = 1;
+
+      // ==================== CINEMATIC WEB AUDIO + HAPTIC ENGINE ====================
+      var audioCtx = null;
+      var audioScheduled = false;
+      var audioCloseTimer = null;
+      var vibTimers = [];
+      var vibFired = { logo: false, strike: false, split: false };
+      var masterGainNode = null;
+
+      function canVibrate() {
+        return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !document.hidden;
+      }
+
+      function safeVibrate(pattern) {
+        if (!canVibrate()) return false;
+        try { return navigator.vibrate(pattern); } catch (e) { return false; }
+      }
+
+      function clearHaptics() {
+        while (vibTimers.length) {
+          clearTimeout(vibTimers.pop());
+        }
+        try { if (canVibrate()) navigator.vibrate(0); } catch (e) {}
+      }
+
+      function triggerHapticCue(name) {
+        if (vibFired[name] || document.hidden) return;
+        vibFired[name] = true;
+        if (name === 'logo') safeVibrate(24);
+        else if (name === 'strike') safeVibrate([65, 32, 48, 28, 85]);
+        else if (name === 'split') safeVibrate([130, 38, 72, 40, 46]);
+      }
+
+      function createNoiseBuffer(ac, seconds, type) {
+        var len = Math.max(1, Math.floor(ac.sampleRate * seconds));
+        var buf = ac.createBuffer(2, len, ac.sampleRate);
+        for (var ch = 0; ch < 2; ch++) {
+          var data = buf.getChannelData(ch);
+          var b0 = 0, b1 = 0, b2 = 0, last = 0;
+          for (var i = 0; i < len; i++) {
+            var w = Math.random() * 2 - 1;
+            if (type === 'pink') {
+              b0 = 0.997 * b0 + w * 0.029;
+              b1 = 0.985 * b1 + w * 0.032;
+              b2 = 0.950 * b2 + w * 0.048;
+              data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.18) * 1.4));
+            } else if (type === 'brown') {
+              last = (last + 0.035 * w) / 1.035;
+              data[i] = Math.max(-1, Math.min(1, last * 4.2));
+            } else {
+              data[i] = w;
+            }
+          }
+        }
+        return buf;
+      }
+
+      function createReverbImpulse(ac, seconds, decay) {
+        var len = Math.max(1, Math.floor(ac.sampleRate * seconds));
+        var buf = ac.createBuffer(2, len, ac.sampleRate);
+        for (var ch = 0; ch < 2; ch++) {
+          var data = buf.getChannelData(ch);
+          for (var i = 0; i < len; i++) {
+            var env = Math.pow(1 - i / len, decay);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+        }
+        return buf;
+      }
+
+      function createSoftClipCurve(amount) {
+        var n = 256;
+        var curve = new Float32Array(n);
+        for (var i = 0; i < n; i++) {
+          var x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function scheduleIntroAudio(offsetMs) {
+        if (audioScheduled || document.hidden) return;
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) {
+          try { audioCtx = new AudioCtor(); } catch (e) { return; }
+        }
+        if (audioCtx.state === 'suspended') {
+          try { audioCtx.resume().catch(function () {}); } catch (e) {}
+        }
+        if (audioCtx.state !== 'running') {
+          if (soundChip && !finished) soundChip.classList.add('is-visible');
+          return;
+        }
+
+        audioScheduled = true;
+        if (soundChip) soundChip.classList.remove('is-visible');
+
+        var ac = audioCtx;
+        var now = ac.currentTime;
+        var off = Math.max(0, (offsetMs || 0) / 1000);
+        var at = function (ms) { return Math.max(now, now + (ms / 1000) - off); };
+
+        // Master chain: warm soft saturation -> limiter -> output
+        var master = ac.createGain();
+        masterGainNode = master;
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.86, now + 0.04);
+        master.gain.setValueAtTime(0.86, at(2200));
+        master.gain.exponentialRampToValueAtTime(0.0001, at(3750));
+
+        var shaper = ac.createWaveShaper();
+        shaper.curve = createSoftClipCurve(18);
+        shaper.oversample = '2x';
+
+        var comp = ac.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-10, now);
+        comp.knee.setValueAtTime(14, now);
+        comp.ratio.setValueAtTime(6, now);
+        comp.attack.setValueAtTime(0.004, now);
+        comp.release.setValueAtTime(0.24, now);
+
+        shaper.connect(comp);
+        comp.connect(master);
+        master.connect(ac.destination);
+
+        // Canyon stereo reverb send for thunder boom & metallic shimmer
+        var reverb = ac.createConvolver();
+        reverb.buffer = createReverbImpulse(ac, 1.9, 2.8);
+        var reverbGain = ac.createGain();
+        reverbGain.gain.setValueAtTime(0.42, now);
+        reverb.connect(reverbGain);
+        reverbGain.connect(shaper);
+
+        var whiteBuf = createNoiseBuffer(ac, 2.6, 'white');
+        var pinkBuf = createNoiseBuffer(ac, 2.8, 'pink');
+        var brownBuf = createNoiseBuffer(ac, 3.6, 'brown');
+
+        // 1) LOGO APPEAR (0 - 700ms): deep cinematic sub drone + subtle silver shimmer
+        if (off < 0.72) {
+          var sub = ac.createOscillator();
+          var subGain = ac.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(54, at(0));
+          sub.frequency.exponentialRampToValueAtTime(40, at(700));
+          subGain.gain.setValueAtTime(0.0001, at(0));
+          subGain.gain.exponentialRampToValueAtTime(0.26, at(260));
+          subGain.gain.exponentialRampToValueAtTime(0.18, at(680));
+          subGain.gain.exponentialRampToValueAtTime(0.0001, at(760));
+          sub.connect(subGain);
+          subGain.connect(shaper);
+          sub.start(at(0));
+          sub.stop(at(790));
+
+          var shim = ac.createBufferSource();
+          shim.buffer = pinkBuf;
+          var shimFilt = ac.createBiquadFilter();
+          shimFilt.type = 'bandpass';
+          shimFilt.frequency.setValueAtTime(850, at(0));
+          shimFilt.frequency.exponentialRampToValueAtTime(2600, at(680));
+          shimFilt.Q.setValueAtTime(1.6, at(0));
+          var shimGain = ac.createGain();
+          shimGain.gain.setValueAtTime(0.0001, at(0));
+          shimGain.gain.exponentialRampToValueAtTime(0.085, at(420));
+          shimGain.gain.exponentialRampToValueAtTime(0.0001, at(730));
+          shim.connect(shimFilt);
+          shimFilt.connect(shimGain);
+          shimGain.connect(reverb);
+          shim.start(at(0));
+          shim.stop(at(760));
+        }
+
+        // Helper for razor-sharp electrical snap / restrike crack
+        function playSnap(ms, amp, pitchTop) {
+          if (ms / 1000 < off - 0.08) return;
+          var t0 = at(ms);
+          var nSrc = ac.createBufferSource();
+          nSrc.buffer = whiteBuf;
+          var hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(1500, t0);
+          var nG = ac.createGain();
+          nG.gain.setValueAtTime(0.0001, t0);
+          nG.gain.linearRampToValueAtTime(amp, t0 + 0.005);
+          nG.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          nSrc.connect(hp);
+          hp.connect(nG);
+          nG.connect(shaper);
+          nG.connect(reverb);
+          nSrc.start(t0);
+          nSrc.stop(t0 + 0.17);
+
+          var zap = ac.createOscillator();
+          zap.type = 'sawtooth';
+          zap.frequency.setValueAtTime(pitchTop, t0);
+          zap.frequency.exponentialRampToValueAtTime(95, t0 + 0.09);
+          var zBp = ac.createBiquadFilter();
+          zBp.type = 'bandpass';
+          zBp.frequency.setValueAtTime(1200, t0);
+          zBp.Q.setValueAtTime(2.0, t0);
+          var zG = ac.createGain();
+          zG.gain.setValueAtTime(0.0001, t0);
+          zG.gain.linearRampToValueAtTime(amp * 0.42, t0 + 0.004);
+          zG.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+          zap.connect(zBp);
+          zBp.connect(zG);
+          zG.connect(shaper);
+          zap.start(t0);
+          zap.stop(t0 + 0.12);
+        }
+
+        // 2) LIGHTNING STRIKE (700 - 1400ms): main crack, rolling arc, visual-synced restrikes & riser
+        playSnap(700, 0.72, 2600);
+        playSnap(1075, 0.42, 1950);
+        playSnap(1245, 0.50, 2250);
+
+        if (off < 1.38) {
+          var arc = ac.createBufferSource();
+          arc.buffer = pinkBuf;
+          var arcFilt = ac.createBiquadFilter();
+          arcFilt.type = 'bandpass';
+          arcFilt.frequency.setValueAtTime(1100, at(710));
+          arcFilt.frequency.exponentialRampToValueAtTime(340, at(1320));
+          arcFilt.Q.setValueAtTime(0.9, at(710));
+          var arcG = ac.createGain();
+          arcG.gain.setValueAtTime(0.0001, at(700));
+          arcG.gain.linearRampToValueAtTime(0.32, at(740));
+          arcG.gain.exponentialRampToValueAtTime(0.11, at(1160));
+          arcG.gain.exponentialRampToValueAtTime(0.28, at(1385));
+          arcG.gain.exponentialRampToValueAtTime(0.0001, at(1430));
+          arc.connect(arcFilt);
+          arcFilt.connect(arcG);
+          arcG.connect(shaper);
+          arcG.connect(reverb);
+          arc.start(at(700));
+          arc.stop(at(1460));
+        }
+
+        // 3) TWO-TRIANGLE SPLIT REVEAL (1400 - 2300ms+): massive thunderclap boom + R->L diagonal whoosh + rumble tail
+        var tSplit = at(1400);
+        // Punchy sub-bass cinema drop
+        var boom = ac.createOscillator();
+        boom.type = 'sine';
+        boom.frequency.setValueAtTime(122, tSplit);
+        boom.frequency.exponentialRampToValueAtTime(32, tSplit + 0.52);
+        var boomG = ac.createGain();
+        boomG.gain.setValueAtTime(0.0001, tSplit);
+        boomG.gain.linearRampToValueAtTime(0.92, tSplit + 0.012);
+        boomG.gain.exponentialRampToValueAtTime(0.0001, tSplit + 1.05);
+        boom.connect(boomG);
+        boomG.connect(shaper);
+        boom.start(tSplit);
+        boom.stop(tSplit + 1.12);
+
+        // Thunder clap crack at split moment
+        playSnap(1400, 0.65, 1800);
+
+        // Wide stereo-panned diagonal slash whoosh (top-right -> bottom-left)
+        var whoosh = ac.createBufferSource();
+        whoosh.buffer = pinkBuf;
+        var wFilt = ac.createBiquadFilter();
+        wFilt.type = 'bandpass';
+        wFilt.frequency.setValueAtTime(1400, tSplit);
+        wFilt.frequency.exponentialRampToValueAtTime(190, tSplit + 0.85);
+        wFilt.Q.setValueAtTime(1.1, tSplit);
+        var wG = ac.createGain();
+        wG.gain.setValueAtTime(0.0001, tSplit);
+        wG.gain.linearRampToValueAtTime(0.46, tSplit + 0.045);
+        wG.gain.exponentialRampToValueAtTime(0.0001, tSplit + 0.92);
+        var wConnect = wG;
+        if (typeof ac.createStereoPanner === 'function') {
+          var pan = ac.createStereoPanner();
+          pan.pan.setValueAtTime(0.75, tSplit);
+          pan.pan.linearRampToValueAtTime(-0.75, tSplit + 0.78);
+          wG.connect(pan);
+          wConnect = pan;
+        }
+        whoosh.connect(wFilt);
+        wFilt.connect(wG);
+        wConnect.connect(shaper);
+        wConnect.connect(reverb);
+        whoosh.start(tSplit);
+        whoosh.stop(tSplit + 0.98);
+
+        // Deep rolling thunder rumble tail ringing out smoothly over revealed hero
+        var rumble = ac.createBufferSource();
+        rumble.buffer = brownBuf;
+        var rFilt = ac.createBiquadFilter();
+        rFilt.type = 'lowpass';
+        rFilt.frequency.setValueAtTime(340, tSplit);
+        rFilt.frequency.exponentialRampToValueAtTime(68, tSplit + 2.1);
+        var rG = ac.createGain();
+        rG.gain.setValueAtTime(0.0001, tSplit);
+        rG.gain.linearRampToValueAtTime(0.78, tSplit + 0.05);
+        rG.gain.exponentialRampToValueAtTime(0.30, tSplit + 0.75);
+        rG.gain.exponentialRampToValueAtTime(0.0001, tSplit + 2.25);
+        rumble.connect(rFilt);
+        rFilt.connect(rG);
+        rG.connect(shaper);
+        rG.connect(reverb);
+        rumble.start(tSplit);
+        rumble.stop(tSplit + 2.32);
+
+        audioCloseTimer = setTimeout(function () {
+          try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+        }, Math.max(800, 3900 - (offsetMs || 0)));
+      }
+
+      function unlockAudioOnGesture() {
+        if (finished || audioScheduled) return;
+        var elapsed = startTs ? Math.max(0, performance.now() - startTs) : 0;
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) {
+          try { audioCtx = new AudioCtor(); } catch (e) { return; }
+        }
+        try {
+          var p = audioCtx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              scheduleIntroAudio(startTs ? Math.max(0, performance.now() - startTs) : 0);
+            }).catch(function () {});
+          } else {
+            scheduleIntroAudio(elapsed);
+          }
+        } catch (e) {}
+        // Sync haptic pulse immediately on tap based on current stage
+        if (elapsed < 700) safeVibrate(24);
+        else if (elapsed < 1400) safeVibrate([65, 32, 48, 28, 85]);
+        else safeVibrate([130, 38, 72, 40, 46]);
+      }
+
+      intro.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+      intro.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+      if (soundChip) {
+        soundChip.addEventListener('click', function (e) {
+          e.stopPropagation();
+          unlockAudioOnGesture();
+        });
+      }
+
+      document.addEventListener('visibilitychange', function onVis() {
+        if (document.hidden) {
+          clearHaptics();
+          if (masterGainNode && audioCtx && audioCtx.state === 'running') {
+            try { masterGainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04); } catch (e) {}
+          }
+        }
+        if (finished) document.removeEventListener('visibilitychange', onVis);
+      });
+      // ==================== END CINEMATIC WEB AUDIO + HAPTIC ENGINE ====================
 
       function markPlayed() {
         try { sessionStorage.setItem('abovaIntroPlayed', '1'); } catch (e) {}
@@ -8635,6 +9028,15 @@
         if (finished) return;
         finished = true;
         markPlayed();
+        clearHaptics();
+        intro.removeEventListener('pointerdown', unlockAudioOnGesture);
+        intro.removeEventListener('touchstart', unlockAudioOnGesture);
+        if (soundChip) soundChip.classList.remove('is-visible');
+        // Note: if audio never started before intro ended, close idle context cleanly
+        if (!audioScheduled && audioCtx) {
+          try { if (audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+        }
         docEl.classList.remove('abova-intro-active');
         intro.style.pointerEvents = 'none';
         intro.style.opacity = '0';
@@ -8880,6 +9282,7 @@
 
         // STAGE 1: LOGO APPEARS (0 - 700 ms) — pure black -> seamless metallic monogram fades in, no lightning
         if (t < 700) {
+          triggerHapticCue('logo');
           var lIn = easeOutCubic(Math.min(1, t / 560));
           setBothLogos(lIn, 1.045 - 0.045 * lIn);
           setBothGlows(0);
@@ -8889,6 +9292,7 @@
         }
         // STAGE 2: LIGHTNING STRIKE (700 - 1400 ms) — sharp white bolt slashes exact top-right (W,0) -> bottom-left (0,H)
         else if (t < 1400) {
+          triggerHapticCue('strike');
           setBothLogos(1, 1);
 
           var sProg = Math.min(1, (t - 700) / 310);
@@ -8931,6 +9335,7 @@
         }
         // STAGE 3: TWO-TRIANGLE SPLIT REVEAL (1400 - 2300 ms) — logo & screen split cleanly into two triangles
         else if (t < TOTAL_MS) {
+          triggerHapticCue('split');
           var r = (t - 1400) / (TOTAL_MS - 1400); // 0 -> 1 over 900ms
           var splitEase = easeInOutCubic(Math.min(1, r / 0.90));
 
@@ -8990,6 +9395,16 @@
       function startSequence() {
         if (started || finished) return;
         started = true;
+        // Attempt immediate cinematic audio (shows subtle "Tap for sound" chip only if browser blocks autoplay)
+        scheduleIntroAudio(0);
+        // If audio context stays suspended on cold mobile visit, reveal chip after a tiny delay
+        setTimeout(function () {
+          if (!finished && !audioScheduled && soundChip) {
+            if (!audioCtx || audioCtx.state === 'suspended') {
+              soundChip.classList.add('is-visible');
+            }
+          }
+        }, 120);
         requestAnimationFrame(tick);
       }
 
