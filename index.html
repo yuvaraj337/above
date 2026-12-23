@@ -8583,38 +8583,6 @@
       z-index: 2;
       will-change: opacity;
     }
-
-    #abovaIntroSoundChip {
-      position: absolute;
-      left: 50%;
-      bottom: max(28px, env(safe-area-inset-bottom, 20px));
-      transform: translate3d(-50%, 0, 0);
-      z-index: 4;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(12, 12, 14, 0.62);
-      color: rgba(255, 255, 255, 0.90);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 280ms ease;
-      cursor: pointer;
-    }
-
-    #abovaIntroSoundChip.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
     /* ==================== END CINEMATIC LOGO INTRO + DIAGONAL LIGHTNING REVEAL ==================== */
 
   </style>
@@ -8632,14 +8600,6 @@
     </div>
     <canvas id="abovaIntroCanvas"></canvas>
     <div id="abovaIntroFlash"></div>
-    <button type="button" id="abovaIntroSoundChip" aria-label="Enable intro sound and vibration">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-      <span>Tap for sound</span>
-    </button>
   </div>
   <script>
     (function () {
@@ -8660,7 +8620,6 @@
       var glowBR = document.getElementById('abovaIntroGlowBR');
       var logoImg = logoTL;
       var flashEl = document.getElementById('abovaIntroFlash');
-      var soundChip = document.getElementById('abovaIntroSoundChip');
       var canvas = document.getElementById('abovaIntroCanvas');
       var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
 
@@ -8755,15 +8714,22 @@
           try { audioCtx = new AudioCtor(); } catch (e) { return; }
         }
         if (audioCtx.state === 'suspended') {
-          try { audioCtx.resume().catch(function () {}); } catch (e) {}
+          try {
+            var resP = audioCtx.resume();
+            if (resP && typeof resP.then === 'function') {
+              resP.then(function () {
+                if (!finished && !audioScheduled && audioCtx && audioCtx.state === 'running') {
+                  scheduleIntroAudio(startTs ? Math.max(0, performance.now() - startTs) : 0);
+                }
+              }).catch(function () {});
+            }
+          } catch (e) {}
         }
         if (audioCtx.state !== 'running') {
-          if (soundChip && !finished) soundChip.classList.add('is-visible');
           return;
         }
 
         audioScheduled = true;
-        if (soundChip) soundChip.classList.remove('is-visible');
 
         var ac = audioCtx;
         var now = ac.currentTime;
@@ -9002,12 +8968,6 @@
 
       intro.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
       intro.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
-      if (soundChip) {
-        soundChip.addEventListener('click', function (e) {
-          e.stopPropagation();
-          unlockAudioOnGesture();
-        });
-      }
 
       document.addEventListener('visibilitychange', function onVis() {
         if (document.hidden) {
@@ -9031,7 +8991,6 @@
         clearHaptics();
         intro.removeEventListener('pointerdown', unlockAudioOnGesture);
         intro.removeEventListener('touchstart', unlockAudioOnGesture);
-        if (soundChip) soundChip.classList.remove('is-visible');
         // Note: if audio never started before intro ended, close idle context cleanly
         if (!audioScheduled && audioCtx) {
           try { if (audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
@@ -9395,16 +9354,8 @@
       function startSequence() {
         if (started || finished) return;
         started = true;
-        // Attempt immediate cinematic audio (shows subtle "Tap for sound" chip only if browser blocks autoplay)
+        // Attempt immediate cinematic audio & vibration automatically on open
         scheduleIntroAudio(0);
-        // If audio context stays suspended on cold mobile visit, reveal chip after a tiny delay
-        setTimeout(function () {
-          if (!finished && !audioScheduled && soundChip) {
-            if (!audioCtx || audioCtx.state === 'suspended') {
-              soundChip.classList.add('is-visible');
-            }
-          }
-        }, 120);
         requestAnimationFrame(tick);
       }
 
