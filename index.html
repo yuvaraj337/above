@@ -255,10 +255,6 @@
       opacity: 1;
     }
 
-    .cart-badge.is-popping {
-      transform: scale(1.24);
-    }
-
     /* ==================== HERO STAGE ==================== */
     .hero {
       position: relative;
@@ -5433,12 +5429,6 @@
 
     .add-to-cart-btn.is-flying .cta-arrow svg {
       transform: rotate(45deg);
-    }
-
-    .icon-btn.is-receiving {
-      transform: scale(1.16);
-      border-color: rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.24);
     }
 
     .size-row.needs-size {
@@ -11330,7 +11320,7 @@
       return { totalQty, subtotal, discount, total };
     }
 
-    function addToCart(variantId, size, openDrawer = true) {
+    function addToCart(variantId, size) {
       const variant = PRODUCT_DATA.variants.find(v => v.id === variantId);
       if (!variant) return;
 
@@ -11358,17 +11348,10 @@
 
       showToast(`Added ${variant.name} (${size}) to bag`);
 
-      els.addToCartBtn.classList.add('is-added');
-      setTimeout(() => els.addToCartBtn.classList.remove('is-added'), 260);
-
-      // Commit updated off-screen cart DOM first, then slide drawer in on next paint frame (no forced reflow)
       requestAnimationFrame(() => {
-        if (openDrawer) {
-          setCartOpen(true);
-        }
         els.cartBadge.classList.add('is-popping');
         clearTimeout(badgePopTimer);
-        badgePopTimer = setTimeout(() => els.cartBadge.classList.remove('is-popping'), 280);
+        badgePopTimer = setTimeout(() => els.cartBadge.classList.remove('is-popping'), 340);
       });
     }
 
@@ -11569,6 +11552,11 @@
       }).join('');
     }
 
+    // Keep the mobile drawer on one moving layer. Its rows and total must
+    // already be visible when the panel starts sliding, even on a quick reopen.
+    const staggerCartContents = window.matchMedia(
+      '(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+    );
     let cartEnterTimer = null;
     function setCartOpen(open) {
       const wasOpen = state.isCartOpen;
@@ -11578,12 +11566,12 @@
       els.drawerBackdrop.setAttribute('aria-hidden', String(!open));
       els.cartDrawer.setAttribute('aria-hidden', String(!open));
 
-      if (open && !wasOpen) {
+      if (open && !wasOpen && staggerCartContents.matches) {
         els.cartDrawer.classList.add('is-entering');
         clearTimeout(cartEnterTimer);
         cartEnterTimer = setTimeout(() => {
           els.cartDrawer.classList.remove('is-entering');
-        }, 560);
+        }, 610);
       } else if (!open) {
         clearTimeout(cartEnterTimer);
         els.cartDrawer.classList.remove('is-entering');
@@ -11591,7 +11579,7 @@
 
       const lockScroll = open || state.isSearchOpen || !!state.activeCheckoutStep || !!state.activePdpId;
       document.body.style.overflow = lockScroll ? 'hidden' : '';
-      document.documentElement.style.overflow = lockScroll ? 'hidden' : '';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
     }
 
     /* ---------------- Checkout / Payment / Confirm / Track Flow ---------------- */
@@ -12055,7 +12043,7 @@
       clone.style.top = `${shirtTop.toFixed(1)}px`;
       clone.style.width = `${shirtW.toFixed(1)}px`;
       clone.style.height = `${shirtH.toFixed(1)}px`;
-      clone.style.opacity = '1';
+      clone.style.opacity = '0';
       clone.style.transform = 'translate3d(0px, 0px, 0) scale(0.96)';
       document.body.appendChild(clone);
 
@@ -12119,7 +12107,8 @@
           tx = apexDx * p;
           ty = apexDy * p;
           sc = 0.96 + (APEX_SCALE - 0.96) * p;
-          op = 1;
+          // Fade up as the shirt lifts off the model to avoid a full-size flash.
+          op = smoothstep(0, 0.08, u);
         } else if (u <= HOLD_END) {
           // Apex pause / sharp slowdown pivot right at the top peak
           const hp = smoothstep(LEG1_END, HOLD_END, u);
@@ -12182,11 +12171,9 @@
       els.addToCartBtn.classList.add('is-added');
       setTimeout(() => els.addToCartBtn.classList.remove('is-added'), 220);
 
-      // 1) Launch isolated shirt clone from hero shirt -> header bag icon (860ms)
+      // The flight owns the single cart update and drawer opening.
       animateProductToCart(variant, () => {
-        // 2) On arrival: increment cart & badge exactly once and render off-screen drawer contents
-        addToCart(variant.id, chosenSize, false);
-        // 3) Synchronised with KRYO (~75-85ms pause after landing): open cart drawer
+        addToCart(variant.id, chosenSize);
         setTimeout(() => {
           requestAnimationFrame(() => {
             setCartOpen(true);
@@ -12196,7 +12183,9 @@
       });
     });
 
-    els.openCartBtn.addEventListener('click', () => setCartOpen(true));
+    els.openCartBtn.addEventListener('click', () => {
+      if (!state.isAddingToCart) setCartOpen(true);
+    });
     els.closeCartBtn.addEventListener('click', () => setCartOpen(false));
     els.continueShoppingBtn.addEventListener('click', () => setCartOpen(false));
     els.drawerBackdrop.addEventListener('click', () => setCartOpen(false));
@@ -13076,7 +13065,7 @@
         }
 
         function triggerLightning(forcedIndex) {
-          if (reducedMotion.matches || !bolts.length) return false;
+          if (reducedMotion.matches || !bolts.length || state.isAddingToCart || state.isCartOpen) return false;
           let idx;
           if (typeof forcedIndex === 'number' && forcedIndex >= 0 && forcedIndex < bolts.length) {
             idx = forcedIndex;
