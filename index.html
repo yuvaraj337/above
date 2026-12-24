@@ -8575,7 +8575,483 @@
     }
     /* ==================== END CINEMATIC LOGO INTRO + DIAGONAL LIGHTNING REVEAL ==================== */
 
+
+    /* Desktop storefront • original compact view is kept below 1024px. */
+    .hero-controls { display: contents; }
+    @media not all and (min-width:1024px) {
+      .desk, #reviews .reviews-track .review-edge { display:none !important }
+    }
+
+    @media (min-width:1024px) {
+      :root { --nav-height:82px; --red:#ce0615; --moss:#30401b; }
+      .compact-label, .nc-view-all { display:none }
+      #hero,#collection,#abovaStandard,#reviews,#newsletterFooter,#essentialShirt { scroll-margin-top:0 }
+      #hero,#collection,#abovaStandard,#reviews,#newsletterFooter {
+        width:100%; padding:0 !important; overflow:hidden;
+      }
+      .nav-inner, .hero-inner, .hero-controls, .collection-inner, .standard-inner,
+      #essentialShirt .essential-inner, #reviews .reviews-inner,
+      .newsletter-inner, .footer-columns-wrap, .d-legal {
+        zoom:var(--desk-scale); width:1536px !important; max-width:none !important;
+        position:relative; margin:0 auto; padding:0;
+      }
+      .hero-inner, .hero-controls, .collection-inner, .standard-inner, #reviews .reviews-inner {
+        display:block !important; height:var(--desk-height); min-height:0; flex:none;
+      }
+      .nav-inner { padding:0 53px 0 71px; grid-template-columns: 1fr auto 1fr; height:82px; }
+      .nav-links { gap:43px }
+      .nav-link { padding:10px 1px; font-size:19px; font-weight:500; letter-spacing:-.02em }
+      .nav-link::after { background:currentColor }
+      .brand-mark { position:relative; left:-9px; gap:19px; padding:0 }
+      .brand-emblem { width:60px; height:52px }
+      .brand-title { font-size:28px; letter-spacing:10px; font-weight:700; line-height:1; margin-right:-10px }
+      .brand-sub, .footer-brand-sub { display:flex; align-items:center; text-align:center; gap:8px }
+      .brand-sub { margin-top:8px; font-size:12px; letter-spacing:3px; line-height:1 }
+      .brand-sub::after,.brand-sub::before,.footer-brand-sub::before,.footer-brand-sub::after {
+        content:''; height:1px; background:currentColor; flex:1;
+      }
+      .nav-actions { gap:20px }
+      .nav-actions .icon-btn { width:49px; height:49px; background:transparent; border-width:1.5px; backdrop-filter:none }
+      .nav-actions .icon-btn svg { width:25px; height:25px; stroke-width:1.8 }
+      #openCartBtn svg { width:27px;height:27px }
+      .nav-actions .icon-btn:hover {background:#ffffff1c}
+      .nav-actions .cart-badge {opacity:1; transform:scale(1); height:24px; min-width:24px; right:-8px; top:-8px; font-size:14px; box-shadow:none}
+      #siteHeader.is-light { background-color:rgba(250,250,250,.95); border-color:#0002 }
+      #siteHeader.is-light .cart-badge {background:#040404;color:white}
+      #siteHeader.is-light .icon-btn {background:#ffffff24}
+      #siteHeader.is-light .icon-btn:hover {background:#0001}
+      #siteHeader.is-solid {background-color:rgba(8,8,9,.78);border-color:transparent}
+      #siteHeader.is-solid .nav-inner {height:67px}
+      #siteHeader.is-solid .brand-mark {scale:.9}
+      #siteHeader:not(.is-scrolled) .nav-inner {height:89px; padding-left:94px;padding-right:50px}
+      #siteHeader:not(.is-scrolled) .brand-mark {left:-22px;scale:.965;top:-3px}
+
+      /* Drop 01 */
+      #hero { min-height:0; background:#09090b }
+      .hero-inner { isolation:isolate }
+      .hero-controls { position:absolute; inset:0; z-index:16; pointer-events:none }
+      .hero-controls button {pointer-events:auto}
+      .hero-copy {position:absolute; left:92px; top:calc(50% - 282px); width:690px; height:600px; padding:0}
+      .d-drop,.d-label {display:flex;align-items:center;gap:20px;font-size:20px;letter-spacing:4.6px;font-weight:500}
+      .d-drop::before,.d-label::before {content:"";width:42px;height:2px;border-radius:3px;background:currentColor;opacity:.75}
+      .d-drop { margin-left:4px }
+      .hero-eyebrow {position:absolute;top:46px;left:3px;gap:38px;font-size:20px;letter-spacing:0;font-weight:400;color:#f3f3f3}
+      .hero-headline,.nc-banner-brand,.standard-brand-title {
+        font-family:Inter,Arial,sans-serif; font-style:normal; font-weight:700; line-height:1;
+        text-shadow:none; color:inherit; letter-spacing:-.045em; -webkit-text-stroke:.046em;
+        transform-origin:left center; white-space:nowrap;
+      }
+      .hero-headline {
+        position:absolute; top:84px; left:-5px; font-size:113px;
+        scale:1.06 1; font-style:italic; letter-spacing:-.033em;
+      }
+      .d-fit {position:absolute;left:-1px;top:212px;font-size:18px;letter-spacing:7.45px;color:#f7f7f7}
+      .size-row {position:absolute; left:0;top:272px;gap:36px}
+      .size-label {font-size:21px; color:#fafafa; margin:0}
+      .size-options {gap:0}
+      .size-btn {height:41px; width:72px; margin-left:-2px; border:1.5px solid #ffffff38; font-size:18px; font-weight:400; color:#fff}
+      .size-btn:hover {border-color:#fffb}
+      .size-btn.is-selected {border:2px solid white;box-shadow:0 0 13px #fffb,0 0 28px #fff3; background:#ffffff05}
+      .size-dot {display:none}
+      .cta-row {position:absolute;top:343px;left:0;display:flex;align-items:center;gap:20px}
+      .add-to-cart-btn {width:339px; height:74px;padding:8px 8px 8px 42px;font-size:22.5px;font-weight:700;letter-spacing:-.02em}
+      .cta-text-group {gap:23px}
+      .cta-price {font-weight:700}
+      .cta-arrow {width:57px; height:57px}
+      .cta-arrow svg,.nc-cta-arrow svg {width:26px; height:26px;stroke-width:2}
+      .d-heart,.d-arrows button,.d-review-arrows button {display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff6}
+      .d-heart {width:63px;height:63px;border-width:2px}
+      .d-heart:hover,.d-arrows button:hover {border-color:white}
+      .d-heart[aria-pressed=true] svg {color:#ee263b;fill:currentColor}
+      .rating-row {position:absolute;left:0;top:436px;gap:15px}
+      .rating-avatars {height:50px; width:110px; margin-right:14px}
+      .rating-score {font-size:21px;gap:5px}
+      .rating-star {font-size:18px}
+      .rating-divider {height:19px; opacity:.75}
+      .rating-count {font-size:18px;letter-spacing:-.01em; font-weight:400;color:#ddd}
+      .d-facts,.d-shirt-facts {position:absolute;top:525px;left:-23px;display:flex;text-align:center;align-items:flex-start}
+      .d-facts>div,.d-shirt-facts>div {display:grid;justify-items:center;gap:8px;position:relative}
+      .d-facts>div {width:118px; font-size:13px;line-height:1.14;letter-spacing:.5px;color:#ddd}
+      .d-facts>div:first-child+div {width:159px}
+      .d-facts>div:nth-child(3) {width:140px}
+      .d-facts>div:last-child {width:157px}
+      .d-facts>div span::first-line {font-weight:700;color:#fff}
+      .d-facts svg {width:32px;height:32px;color:#fff;stroke-width:1.65}
+      .d-facts>div+div::before,.d-shirt-facts>div+div::before {content:"";position:absolute;left:0;top:21px;width:1px;height:45px;background:#fff7}
+      .hero-stage {position:absolute; left:702px; top:max(80px,calc(50% - 346px)); bottom:0; height:auto; min-height:0; width:530px;align-items:flex-start}
+      .model-stack {width:100%;height:max(788px,100%); max-height:none;max-width:none;aspect-ratio:auto}
+      .model-layer {object-position:center top;object-fit:fill}
+      
+      .hero-bg-layer {
+        background-size:76% 131%;background-position:right 75%;
+        filter:brightness(.88) contrast(1.13);
+        background-color:#111214;
+      }
+      .hero-bg-layer::before {
+        content:''; position:absolute;inset:0;
+        background-image:inherit;
+        background-position:left 1%;background-size:92% 294%;
+        mask-image:linear-gradient(100deg,#000 22%,transparent 46%);
+        -webkit-mask-image:linear-gradient(100deg,#000 22%,transparent 46%);
+      }
+      .hero-bg-layer::after {
+        content:'';position:absolute;inset:0;
+        background-image:inherit;background-size:100% 226%;background-position:center 80%;
+        mask-image:linear-gradient(transparent 49%,#000 90%);
+        -webkit-mask-image:linear-gradient(transparent 49%,#000 90%);
+      }
+      .hero-bg-layer[data-variant-id=mentality-olive] {background-color:#191f05 !important}
+      .hero-bg-layer[data-variant-id=mentality-bone-white] {background-color:#484b4f !important}
+      #hero::before {content:'';position:absolute;z-index:3;inset:0;pointer-events:none;
+        clip-path:polygon(14% 100%,23% 98.7%,28% 96.8%,29% 97%,34% 95.3%,38% 96%,43% 98%,46% 97.6%,52% 100%,68% 100%,74% 94%,76% 92%,79% 88%,80% 88.2%,83% 85%,87% 83%,89% 80%,92% 78%,97% 72%,100% 69%,100% 100%);
+        background:linear-gradient(148deg,#1114,#0c0c10cc 70%,#060607f5 92%),url(assets/nc_bg_grey_smoke.webp) bottom center/cover;
+      }
+      #hero[data-tone=mentality-olive]::before {filter:sepia(.9) hue-rotate(26deg)}
+      #hero[data-tone=mentality-olive] .hero-headline {top:77px;scale:1.02 1.065}
+      #hero[data-tone=mentality-olive] .hero-eyebrow {top:38px}
+      #hero[data-tone=mentality-olive] .d-drop {position:relative;top:-14px;font-size:18px}
+      #hero[data-tone=mentality-olive] .hero-stage {top:calc(50% - 351px)}
+      #hero[data-tone=mentality-olive] .hero-copy {left:95px}
+      #hero[data-tone=mentality-olive] .model-stack {width:540px;flex:none}
+      #hero[data-tone=mentality-olive] .add-to-cart-btn {width:344px;font-size:23px}
+      #hero[data-tone=mentality-olive] .d-arrows {bottom:32px}
+      #hero[data-tone=mentality-olive] .slide-counter {bottom:41px}
+      #hero[data-tone=mentality-olive] .d-steps {bottom:32px}
+      #hero[data-tone=mentality-olive] .size-row {top:267px}
+      #hero[data-tone=mentality-olive] .cta-row {top:341px}
+      #hero .d-facts, #hero .d-drop, #hero .d-fit, #hero .d-steps,#hero .d-arrows {opacity:0}
+      #hero.is-ready .d-drop {animation:fadeSlideUp 540ms var(--ease-editorial) 60ms forwards}
+      #hero.is-ready .d-fit {animation:fadeSlideUp 620ms var(--ease-editorial) 130ms forwards}
+      #hero.is-ready .d-facts, #hero.is-ready .d-steps, #hero.is-ready .d-arrows {animation:fadeSlideUp 520ms var(--ease-editorial) 380ms forwards}
+      @media (prefers-reduced-motion:reduce) {
+        #hero.is-ready .desk {opacity:1;animation:none}
+      }
+      .hero-bg-layer[data-variant-id=mentality-olive] {filter:brightness(.78) contrast(1.1) saturate(1.18)}
+      #hero::after {
+        content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+        background:linear-gradient(90deg,rgba(1,1,3,.43),rgba(0,0,1,.66) 26%,rgba(0,0,0,.07) 59%,#0002 90%);
+      }
+      #hero .colourway-rail {right:68px !important;top:calc(50% + 11px) !important; gap:18px !important}
+      #hero .variant-pill {
+        width:235px !important; min-height:81px !important; height:81px;
+        grid-template-columns:78px 1fr 26px !important; gap:10px !important;
+        padding:0 21px 0 11px !important; background:rgba(241,241,241,.42) !important;
+        border:1.5px solid #ffffff47 !important;
+      }
+      #hero .variant-pill:hover {background:#fffc !important}
+      #hero .variant-pill.is-active {background:#fafafa !important;box-shadow:0 0 20px #fffa,0 0 8px #fff5 !important}
+      #hero .variant-thumb {width:76px !important;height:70px !important;object-fit:fill !important}
+      #hero .variant-meta {gap:2px !important}
+      #hero .variant-name {font-size:19px !important; line-height:1.08 !important;white-space:normal !important}
+      #hero .variant-price {font-size:17px !important;color:#09090a !important}
+      #hero .variant-radio {width:26px !important;height:26px !important;border-width:1.6px !important}
+      #hero .variant-radio::after {width:11px !important;height:11px !important}
+      .slide-counter {right:195px;bottom:51px;gap:7px;align-items:baseline}
+      .counter-current {font-size:30px}
+      .counter-total {font-size:19px;font-weight:400}
+      .d-steps,.d-arrows {position:absolute;display:flex;gap:8px;bottom:42px;left:93px}
+      .d-steps button {padding:14px 0}
+      .d-steps button::before {content:"";display:block; width:45px;height:7px;border-radius:9px;border:1px solid #fff8}
+      .d-steps button[aria-pressed=true]::before {background:#fff;border-color:white}
+      .d-arrows {left:auto;right:49px;gap:20px}
+      .d-arrows button {width:47px; height:47px}
+      .d-arrows button:last-child {background:#fff;color:#111}
+      .d-arrows svg {width:23px;height:23px}
+      .d-arrows button:first-child svg {rotate:180deg}
+      #hero[data-tone=mentality-olive] .size-options {border:1px solid #fff4;border-radius:28px}
+      #hero[data-tone=mentality-olive] .size-btn:not(.is-selected) {border-color:transparent}
+      #hero[data-tone=mentality-olive] .size-btn {width:75px}
+      #hero[data-tone=mentality-olive] .variant-pill {width:221px !important;grid-template-columns:68px 1fr 26px !important;height:77px;min-height:77px !important;padding-right:15px !important}
+      #hero[data-tone=mentality-olive] .variant-thumb {width:66px !important;height:62px !important}
+      #hero[data-tone=mentality-olive] .colourway-rail {top:calc(50% - 8px) !important}
+      #hero[data-tone=mentality-olive] .variant-pill.is-active {box-shadow:0 0 20px #efff90 !important}
+      #hero[data-tone=mentality-olive] .d-steps button[aria-pressed=true]::before {box-shadow:0 0 11px #e2f69b}
+      #hero[data-tone=mentality-bone-white] .hero-copy, #hero[data-tone=mentality-bone-white] .hero-copy span:not(.cta-text-group,.cta-price,#ctaLabel) {color:white}
+      #hero[data-tone=mentality-bone-white] .slide-counter span {color:white}
+
+      /* Collection, banner and live product grid */
+      #collection {color:#fafafa;background:#080808;isolation:isolate}
+      #collection::before {position:absolute;inset:0;content:'';background:url(assets/nc_bg_grey_smoke.webp) center/cover;opacity:.22;mask-image:linear-gradient(120deg,black,transparent 35%,#0002 78%,black)}
+      .nc-head {position:absolute;top:calc(50% - 2px);left:72px;width:1395px;display:flex;justify-content:space-between;align-items:center;margin:0}
+      .nc-title {display:flex;align-items:center;gap:19px;font-family:Inter,sans-serif;font-style:normal;font-size:25px;letter-spacing:6.2px;line-height:1;font-weight:700;color:white}
+      .nc-title::before {content:'';width:66px;height:4px;border-radius:3px;background:#e40d1e}
+      .d-filters {display:flex;gap:17px}
+      .d-filters button {border-radius:28px;border:1px solid #fff6;color:white;font-size:14px;font-weight:500;text-transform:uppercase;padding:0 28px;height:36px}
+      .d-filters button:hover {border-color:white}
+      .d-filters button[aria-pressed=true] {background:#fcfcfc;color:#101010}
+      .nc-banner-wrap {position:absolute;left:67px;top:calc(50% - 355px);height:330px;width:1402px;margin:0}
+      .nc-banner-card {height:100%;min-height:0;border:1px solid #ffffff4f;border-radius:35px;box-shadow:0 8px 20px #0007}
+      .nc-banner-scrim {background:linear-gradient(90deg,#0009 0%,transparent 64%,#0808088a 92%,#2223)}
+      .nc-banner-card::after,.essential-inner::before,#reviews .reviews-inner::before {
+        position:absolute; content:""; width:378px;height:285px;
+        clip-path:polygon(50% 0,100% 100%,79% 100%,77% 85%,43% 85%,52% 69%,68% 69%,50% 33%,25% 85%,46% 85%,39% 100%,0 100%);
+        background:linear-gradient(125deg,#ffffff10,#ffffff3d,#ffffff0a);right:27px;top:22px;
+      }
+      .nc-banner-copy {width:100%;height:100%;max-width:none;display:block;padding:0;color:#fff}
+      .nc-banner-copy .d-label {position:absolute;top:32px;left:93px;font-size:17px;letter-spacing:8px;font-weight:700}
+      .nc-banner-copy .d-label::before {display:none}
+      .nc-banner-rule {position:absolute;top:40px;left:212px;margin:0;height:3px;background:#da1222;width:56px}
+      .nc-banner-sub {position:absolute;left:290px;top:34px;color:white;font:600 15px/1.2 Inter,sans-serif;letter-spacing:4.5px;margin:0}
+      .nc-banner-brand {position:absolute;left:91px;top:61px;font-size:110px;scale:1.25 1;font-style:italic;margin:0}
+      .nc-banner-copy .d-sub {position:absolute;top:178px;left:87px;color:white;font-weight:500;letter-spacing:7.9px;font-size:18px}
+      .nc-shop-cta {position:absolute;top:227px;left:85px;margin:0;width:293px;height:64px;justify-content:space-between;padding:0 8px 0 26px;letter-spacing:-.4px;font:700 19px/1 Inter,sans-serif;color:#090909;background:white}
+      .nc-cta-arrow {width:52px;height:52px}
+      .nc-banner-model-wrap {left:604px;top:-23px;bottom:0;width:362px;max-width:none;overflow:hidden;border-radius:0;align-items:flex-start;right:auto}
+      .nc-banner-model {width:100%;height:auto;object-position:center top}
+      #collection .collection-grid {position:absolute;left:71px;top:calc(50% + 57px);width:1400px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:0}
+      .nc-card {border-radius:21px;border:1px solid #fff5;height:351px;background:#080809;min-width:0}
+      .nc-card-media {height:238px;flex:none;width:100%;aspect-ratio:auto;align-items:flex-start;overflow:hidden}
+      .nc-card .nc-card-media .nc-card-img {position:absolute;inset:0 auto auto 50%;width:201px;height:auto;object-position:center top;object-fit:contain;max-height:none;translate:-50% 0;margin:0}
+      .nc-card[data-product-id=mentality-drop-tee] .nc-card-img,.nc-card[data-product-id=dominate-preview] .nc-card-img {width:209px !important;translate:-52% 0 !important}
+      .nc-wish-btn {width:43px;height:43px;top:10px;right:11px;border:1px solid #ffffff61;color:white;background:#0006}
+      .nc-wish-btn svg {width:23px;height:23px}
+      .nc-badge {left:16px;top:9px;font-size:13px;line-height:28px;padding:0 11px;border-radius:20px;letter-spacing:0;background:#b80917}
+      .nc-card-info {display:block;padding:10px 23px 7px 26px;color:#070707;background:#fafafa}
+      .nc-card-name,.nc-card-price {font:700 17px/1.15 Inter,sans-serif;letter-spacing:-.035em;color:#090909}
+      .nc-card-desc {font:400 14px/1.2 Inter,sans-serif;margin:6px 0 13px;color:#555}
+      .nc-swatch-row {gap:22px;margin-left:-2px}
+      .nc-swatches {gap:7px}
+      .nc-swatch {width:29px;height:29px;padding:2px}
+      .nc-swatch.is-active {border:2px solid black}
+      .nc-swatch-fill {border-color:#0002}
+      .nc-swatch-sep {height:20px;background:#0003}
+      .nc-colour-count {font-size:14px;font-weight:500;color:#111}
+      .nc-card[data-tone=mentality-olive] {border-color:#f1ffab;box-shadow:0 0 0 1px #f3ffb6,0 0 23px #bac7437a}
+      .nc-card[data-product-id=mentality-drop-tee] .nc-card-media::after {
+        content:attr(data-tone-name);position:absolute;z-index:2;left:50%;bottom:12px;translate:-50% 0;
+        font-size:16px;font-weight:500;padding:8px 20px 8px 28px;color:white;background:radial-gradient(circle at 16px 50%,#9ca955 5px,transparent 6px),#252909aa;border:1px solid #f6fec8;border-radius:26px
+      }
+      /* The fourth tile is a preview only, using the existing model and a type layer. */
+      .nc-card[data-product-id=dominate-preview] .nc-card-media::after {
+        content:"DOMINATE";position:absolute;z-index:2;left:50%;translate:-50% 0;top:102px;width:90px;
+        text-align:center;font:900 16px/26px 'Barlow Condensed',Impact,sans-serif;
+        color:white;background:#0d0c0d;rotate:-1deg;border-radius:41% 41% 12% 12%;pointer-events:none;
+      }
+      .nc-card[data-product-id=dominate-preview][data-tone=white] .nc-card-media::after {color:#0d0d0d;background:#f4f3f2}
+      .nc-card[data-product-id=dominate-preview][data-tone=red] .nc-card-media::after {color:#ec0b1b}
+
+      /* About */
+      #abovaStandard {background-color:#fafafa;background-size:100% auto;background-position:center 40%;border:0;background-size:100% 163%}
+      #abovaStandard::before {display:block;background:linear-gradient(174deg,rgba(250,250,250,.94) 15%,#fafafa77 49%,transparent 73%), linear-gradient(to left,#e7e7e7ed,transparent 27%)}
+      .standard-copy {position:absolute;top:calc(50% - 298px);left:111px;width:640px;display:block;padding:0;margin:0;z-index:3;color:#0a0a0b}
+      .standard-eyebrow,.newsletter-eyebrow,#reviews .reviews-eyebrow,.essential-head .d-label {
+        display:flex; align-items:center; gap:21px; font:700 20px/1.3 Inter,sans-serif; color:#0b0b0b;letter-spacing:5px;margin:0;
+      }
+      .standard-eyebrow-dash,.newsletter-eyebrow .reviews-eyebrow-dash,.essential-head .d-label::before {
+        width:51px;height:5px;border-radius:5px;background:var(--red);opacity:1
+      }
+      .standard-wordmark-wrap {position:absolute;top:46px;left:10px;margin:0}
+      .standard-brand-title {font-size:116px;font-style:italic;scale:1.223 1;color:#090a0b}
+      .standard-brand-sub {position:absolute;top:125px;left:-7px;white-space:nowrap;letter-spacing:14px;font:700 italic 29px/1.1 Inter,sans-serif;letter-spacing:14px;color:#0a0a0b;margin:0}
+      .standard-desc {position:absolute;top:229px;left:0;width:470px;max-width:none;font:400 22px/1.36 Inter,sans-serif;letter-spacing:-.022em;margin:0;color:#292929}
+      .standard-ctas {display:flex;position:absolute;top:322px;left:0;gap:18px;margin:0}
+      .standard-ctas button {flex:none;height:61px;font:600 21px Inter,sans-serif;border-radius:40px;letter-spacing:-.4px}
+      .standard-cta-primary {width:272px;padding:0 22px 0 30px;justify-content:space-between;background:#090909;box-shadow:none}
+      .standard-cta-primary svg {width:28px;height:28px}
+      .standard-cta-secondary {width:158px;border:2px solid #0a0a0a}
+      .standard-features {position:absolute;top:431px;left:-24px;width:641px;max-width:none;gap:0;padding:0;margin:0}
+      .standard-feat {height:95px;gap:10px;padding:0}
+      .standard-feat+.standard-feat {border-left:1px solid #1114}
+      .standard-feat svg {width:40px;height:40px;stroke-width:1.9}
+      .standard-feat-label {font:400 19px/1.16 Inter,sans-serif;color:#0b0b0c;letter-spacing:-.35px}
+      .standard-stats {position:absolute;top:556px;left:3px;display:grid;grid-template-columns:152px 195px 132px;
+        width:480px;max-width:none;gap:0;margin:0;border-top:1px solid #0001;padding:31px 0 0}
+      .standard-stat {gap:7px;align-items:flex-start;padding:0;text-align:left}
+      .standard-stat+.standard-stat {padding-left:55px}
+      .standard-stat-val {font:700 35px/1 Inter,sans-serif;letter-spacing:-1px;color:#0a0a0a;white-space:nowrap}
+      .standard-stat-lbl {width:100px;white-space:normal;font:400 18px/1.12 Inter,sans-serif;color:#333}
+      .standard-model-wrap {position:absolute;top:calc(50% - 363px);left:742px;width:686px;max-width:none;margin:0;align-items:flex-start;display:block}
+      .standard-model-img {width:100%;height:auto;max-width:none;max-height:none;margin:0;object-fit:contain}
+
+      /* Keep the existing sticky runway, shirt rotation and timed callouts. */
+      #essentialShirt .essential-sticky-viewport {background:linear-gradient(132deg,#fafafa 20%,#f5f5f5 30%,#fcfcfc 31%,#f0f0f0 69%,#fafafa);min-height:calc(864px * var(--desk-scale)) !important}
+      .essential-bg-svg {display:none}
+      #essentialShirt .essential-inner {height:864px;flex:none;padding:0 !important;display:block}
+      #essentialShirt .essential-inner::before {top:78px;right:-101px;width:460px;height:408px;background:linear-gradient(#0000000d,#0000)}
+      .essential-head {position:absolute;left:78px;top:156px;width:450px;text-align:left;pointer-events:none}
+      .essential-head .d-label {gap:23px;font-size:20px;letter-spacing:5px}
+      .essential-head .d-label::before {background:var(--moss)}
+      .essential-headline {font-size:67px;line-height:1.056;letter-spacing:-.054em;margin:48px 0 0;white-space:nowrap;font-weight:700;color:#070707}
+      .essential-headline .olive-accent {color:var(--moss)}
+      .d-blurb {margin:22px 0 0 2px;font-size:22px;line-height:1.3;letter-spacing:-.025em;color:#333}
+      .d-shirt-facts {left:-31px;top:422px;gap:0}
+      .d-shirt-facts>div {width:144px;font-size:21px;line-height:1.13;color:#141414}
+      .d-shirt-facts>div+div::before {top:2px;height:94px;background:#0004}
+      .d-shirt-facts svg {width:42px;height:42px;stroke-width:2.35}
+      .essential-stage {position:absolute;inset:0;width:100%;height:100%;display:block;margin:0}
+      .essential-shirt-box {position:absolute;left:474px;top:154px;width:606px;padding:0;margin:0}
+      .essential-shirt-img {width:100%;max-width:none}
+      .essential-floor-shadow {position:absolute;top:601px;left:42px;width:525px;height:64px;background:radial-gradient(ellipse,#12141660,transparent 69%);filter:blur(9px)}
+      .essential-connectors {display:block;z-index:4}
+      .essential-conn-dot {stroke:#ffffff70;stroke-width:4px}
+      .essential-callouts {z-index:5;pointer-events:none}
+      .essential-callout {width:max-content;min-width:0;padding:12px 22px;gap:16px;background:#fffffff7;border:0;box-shadow:0 9px 24px #0002;white-space:nowrap}
+      .essential-callout.pos-cotton {left:884px;top:154px;right:auto}
+      .essential-callout.pos-light {left:500px;top:335px}
+      .essential-callout.pos-fit {left:913px;top:537px;right:auto}
+      .essential-callout.pos-lasting {left:453px;top:719px;bottom:auto}
+      .essential-callout-icon {background:transparent;color:var(--moss);width:36px;height:36px}
+      .essential-callout-icon svg {width:36px;height:36px;stroke-width:2}
+      .essential-callout-title {font-size:18px;color:#0b0b0b;letter-spacing:-.04em}
+      .essential-callout-sub {font-size:15px;color:#363636;letter-spacing:-.03em}
+      .essential-footer {position:absolute;left:1123px;top:254px;width:370px;min-height:467px;border-left:1px solid #0002;
+        display:block;margin:0;padding:8px 0 0 37px;text-align:left}
+      .essential-product-meta {display:block}
+      .essential-title-block {gap:24px;margin-left:3px}
+      .essential-title-bar {height:71px;width:8px;margin-top:4px;background:var(--moss)}
+      .essential-product-name {font-size:36px;line-height:1.06;letter-spacing:-.045em;font-weight:700;max-width:260px}
+      .essential-product-specs {font:400 18px/1.25 Inter,sans-serif;letter-spacing:-.35px;color:#303030;gap:5px 12px;margin-top:22px;max-width:285px}
+      .essential-spec-sep {color:#333}
+      .essential-swatches-row {position:absolute;top:190px;left:46px;display:grid;grid-template-columns:repeat(4,56px);gap:22px 12px;align-items:center}
+      .essential-swatch {width:56px;height:56px;display:flex;padding:4px;background:#f8f8f8;box-shadow:inset 0 1px 6px #0001}
+      .essential-more-btn {grid-column:1/3;font-size:20px;color:#111;text-align:left;padding:0 10px;letter-spacing:-.5px}
+      .essential-active-color-pill {grid-column:3/5;justify-self:center;white-space:nowrap;font-size:19px;padding:5px 17px;background:#e4e7de}
+      .essential-swatches-row:has(.essential-swatch:nth-child(7)) {gap:8px 12px;top:173px}
+      .essential-swatches-row:has(.essential-swatch:nth-child(7)) .essential-active-color-pill {grid-column:1/5}
+      .essential-shop-btn {position:absolute;top:345px;left:37px;width:322px;height:75px;display:flex;padding:0 8px 0 36px;background:var(--moss);font-size:25px;font-weight:600;box-shadow:none}
+      .essential-shop-arrow {height:62px;width:62px;display:flex}
+      .essential-shop-arrow svg {width:29px;height:29px}
+
+      /* Reviews. With the original one-step translation, each frame has its
+         neighbours on either side and the active card is always centred. */
+      #reviews.reviews-section {background:#fafafa !important}
+      #reviews .reviews-bg-deco {display:none}
+      #reviews .reviews-inner {padding:0 !important;position:relative !important;margin:auto !important}
+      #reviews .reviews-inner::before {right:-60px;top:6px; width:434px;height:333px;background:linear-gradient(#0001,#0000)}
+      #reviews .reviews-inner::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background:linear-gradient(125deg,transparent 92.1%,#e10012 92.16%),linear-gradient(121deg,transparent 79%,#d2111d 79.1%,transparent 95%) top right / 100% 50% no-repeat}
+      #reviews .reviews-eyebrow {position:absolute;top:calc(50% - 318px);left:114px;margin:0 !important;gap:24px !important;font-size:20px !important;letter-spacing:4px !important}
+      #reviews .reviews-eyebrow-dash {height:5px !important;width:52px !important}
+      #reviews .reviews-header-row {position:absolute;left:114px;top:calc(50% - 275px);display:grid !important;grid-template-columns:523px 1px 1fr !important;gap:0 !important;margin:0 !important;align-items:center}
+      #reviews .reviews-title {font:italic 700 63px/.94 Inter,sans-serif !important;letter-spacing:-2.6px !important;white-space:nowrap;-webkit-text-stroke:.65px}
+      #reviews .reviews-title .reviews-red {color:#d40615 !important}
+      #reviews .reviews-header-divider {height:115px !important}
+      #reviews .reviews-score-block {padding-left:74px;gap:25px !important}
+      #reviews .reviews-score-num {font-weight:700 !important;font-size:94px !important;letter-spacing:-4px !important;-webkit-text-stroke:1.5px}
+      #reviews .reviews-score-meta {gap:9px !important}
+      #reviews .reviews-score-meta .reviews-stars-row svg {width:31px !important;height:31px !important}
+      #reviews .reviews-verified-count {font-size:22px !important;letter-spacing:-.4px;font-weight:400 !important;color:#282828 !important}
+      #reviews .reviews-carousel-wrap {position:absolute !important;left:520px;top:calc(50% - 118px);width:496px !important;overflow:visible !important;background:transparent !important;box-shadow:none !important;border:0 !important}
+      #reviews .reviews-track {align-items:center;height:263px}
+      #reviews .review-slide {
+        flex:0 0 378px !important;width:378px !important;margin:0 59px;height:218px !important;min-height:0 !important;
+        opacity:.98;border:2px solid white;border-radius:22px;background:linear-gradient(140deg,#fff,#f1f1f1) !important;
+        box-shadow:0 16px 34px #0002
+      }
+      #reviews .reviews-track .review-edge {position:absolute !important;top:23px}
+      #reviews .left-edge {left:-100%}
+      #reviews .right-edge {left:400%}
+      #reviews .review-slide.is-active-slide {
+        flex-basis:578px !important;width:578px !important;margin:0 -41px;height:263px !important;
+        border-radius:32px;box-shadow:0 13px 40px #0003;opacity:1
+      }
+      #reviews .review-slide-copy {width:203px !important;padding:16px 0 17px 24px !important; gap:0 !important}
+      #reviews .review-slide-copy .reviews-stars-row {margin-bottom:12px !important;gap:3px !important}
+      #reviews .review-slide-copy .reviews-stars-row svg {width:17px !important;height:17px !important}
+      #reviews .review-quote {font:500 16.5px/1.36 Inter,sans-serif !important;letter-spacing:-.42px !important;color:#090909 !important}
+      #reviews .review-author {gap:13px !important}
+      #reviews .review-avatar {width:42px !important;height:42px !important}
+      #reviews .review-author-name {font-size:14px !important;font-weight:700 !important}
+      #reviews .review-author-badge {font-size:11.5px !important;font-weight:400 !important;color:#222 !important;gap:4px !important}
+      #reviews .review-author-badge svg {width:14px !important;height:14px !important}
+      #reviews .review-slide-media img.review-tee-closeup {height:100% !important;right:-38px !important;bottom:0 !important;width:306px !important;object-fit:fill !important;filter:brightness(2.85) sepia(1) saturate(2.15) hue-rotate(26deg)}
+      #reviews .is-active-slide+.review-slide .review-tee-closeup {filter:invert(.95) brightness(1.02)}
+      #reviews .is-active-slide .review-slide-copy {width:287px !important;padding:21px 0 30px 28px !important}
+      #reviews .is-active-slide .review-slide-copy .reviews-stars-row svg {width:22px !important;height:22px !important}
+      #reviews .is-active-slide .review-slide-copy .reviews-stars-row {gap:5px !important}
+      #reviews .is-active-slide .review-quote {font-size:22px !important;font-weight:700 !important;line-height:1.3 !important;letter-spacing:-.6px !important}
+      #reviews .is-active-slide .review-slide-media img.review-tee-closeup {width:425px !important;right:-17px !important;filter:none}
+      #reviews .is-active-slide .review-avatar {width:54px !important;height:54px !important}
+      #reviews .is-active-slide .review-author-name {font-size:19px !important}
+      #reviews .is-active-slide .review-author-badge {font-size:14px !important}
+      #reviews .is-active-slide .review-author-badge svg {width:18px !important;height:18px !important}
+      .d-review-arrows {display:flex;justify-content:space-between;position:absolute;left:28px;right:28px;top:calc(50% - 9px);pointer-events:none;z-index:4}
+      .d-review-arrows button {background:white;color:#111;width:49px;height:49px;box-shadow:0 10px 20px #0001;pointer-events:auto}
+      .d-review-arrows svg {stroke-width:3;width:26px}
+      .d-review-arrows button:hover {background:#111;color:white}
+      #reviews .reviews-dots {position:absolute;left:0;right:0;top:calc(50% + 171px);gap:12px !important;margin:0 !important}
+      #reviews .reviews-dot {height:12px !important;width:12px !important}
+      #reviews .reviews-dot.is-active {width:34px !important}
+      #reviews .reviews-benefits {position:absolute;left:146px;top:calc(50% + 220px);width:1285px !important;grid-template-columns:294px 293px 315px 1fr !important}
+      #reviews .reviews-benefit {display:grid !important;align-content:start;grid-template-columns:52px auto;grid-template-rows:auto auto;text-align:left !important;gap:4px 15px !important;height:69px;padding:3px 0 !important}
+      #reviews .reviews-benefit+.reviews-benefit {padding-left:51px !important}
+      #reviews .reviews-benefit svg {width:44px !important;height:44px !important;grid-row:1/3;margin:0 !important}
+      #reviews .reviews-benefit-title {font-size:20px !important;font-weight:700 !important;white-space:nowrap;letter-spacing:-.6px}
+      #reviews .reviews-benefit-desc {font-size:17px !important;white-space:nowrap;letter-spacing:-.4px;color:#333 !important}
+      #reviews .reviews-cta-row {position:absolute;left:0;right:0;bottom:calc(50% - 396px);justify-content:center !important;margin:0 !important}
+      #reviews .reviews-cta-btn {font-size:24px !important;height:71px !important;width:351px;justify-content:space-between;padding:0 11px 0 61px !important}
+      #reviews .reviews-cta-arrow {width:51px !important;height:51px !important}
+      #reviews .reviews-cta-arrow svg {width:26px;height:26px}
+
+      /* Newsletter and footer */
+      #newsletterFooter {background:#0e0e10;color:#fafafa;border:none}
+      .newsletter-band {background:linear-gradient(126deg,#f2f2f2,#fdfdfd 25%,#f9f9f9 70%,#eee);color:#0b0b0c}
+      .newsletter-bg-a {width:41%;height:auto;max-width:none;top:auto;bottom:-6.8%;right:-.55%;object-fit:contain}
+      .newsletter-inner {height:calc(var(--desk-height) - 382px);padding:0;display:block}
+      .newsletter-eyebrow {position:absolute;top:calc(50% - 112px);left:116px;gap:20px;letter-spacing:5.3px}
+      .newsletter-eyebrow .reviews-eyebrow-dash {width:56px;height:6px}
+      .newsletter-title {position:absolute;left:111px;top:calc(50% - 55px);font:italic 700 74px/.99 Inter,sans-serif;transform:scaleX(1.075);transform-origin:left;color:#09090a;-webkit-text-stroke:1.5px;letter-spacing:-2px}
+      .newsletter-title .nl-red {color:#cd0712}
+      .newsletter-copy {position:absolute;top:calc(50% + 111px);left:111px;color:#2b2b2b;font-size:22px;letter-spacing:-.4px;line-height:1.4;max-width:413px}
+      .newsletter-form {position:absolute;left:575px;top:calc(50% + 4px);width:558px;height:80px;padding:8px 9px 8px 31px;gap:20px;margin:0;border:1px solid #0003;box-shadow:0 19px 32px #0002}
+      .newsletter-form-icon {color:#0b0b0b}
+      .newsletter-form-icon svg {width:35px;height:35px}
+      .newsletter-input {font:400 22px Inter,sans-serif}
+      .newsletter-submit {width:217px;height:62px;font-size:22px;font-weight:600;justify-content:space-between;padding:0 23px 0 39px}
+      .newsletter-submit svg {width:27px;height:27px}
+      .newsletter-feedback {position:absolute;left:600px;top:calc(50% + 101px);font-size:16px;max-width:500px}
+      .footer-divider,.footer-col {display:none}
+      #newsletterFooter .footer-columns-wrap {padding:51px 0 0 79px;display:grid;grid-template-columns:386px 723px 348px;height:285px;gap:0}
+      .footer-brand-col {padding:0;border:0;align-items:flex-start;gap:21px}
+      .footer-brand-lockup {display:grid;grid-template-columns:70px 179px;column-gap:19px;row-gap:8px;color:white}
+      .footer-brand-lockup svg {grid-row:1/3;width:78px;height:65px;margin:-4px -5px}
+      .footer-brand-word {font-size:34px;letter-spacing:12px;font-weight:700;padding:0}
+      .footer-brand-sub {font:500 14px/1 Inter,sans-serif;letter-spacing:7px;padding:0;color:white}
+      .d-brand-desc {font-size:18px;line-height:1.39;letter-spacing:-.3px;color:#ddd}
+      .footer-socials {gap:19px}
+      .footer-social-btn {width:46px;height:46px;border:1px solid #fff8;border-radius:100%;color:white;background:transparent}
+      .footer-social-btn svg {width:23px;height:23px}
+      .footer-social-btn:hover {background:white;color:black}
+      .d-footer-nav {display:grid;grid-template-columns:207px 237px 1fr;border-inline:1px solid #fff6;padding:3px 0 0 55px;height:186px}
+      .d-footer-nav h3 {font-size:22px;letter-spacing:-.6px;margin-bottom:19px}
+      .d-footer-nav button,.d-legal button {display:block;font-size:17.5px;font-weight:400;color:#ececec;letter-spacing:-.22px;margin-bottom:14px;text-align:left}
+      .d-footer-nav button:hover,.d-legal button:hover {text-decoration:underline;text-underline-offset:4px;color:white}
+      .d-service {display:grid;gap:27px;margin:-5px 0 0 56px}
+      .d-service>div {display:flex;align-items:center;gap:26px}
+      .d-service svg {width:40px;height:40px;flex:none}
+      .d-service strong {font-size:18px;font-weight:600}
+      .d-service p {color:#ddd;font-size:15px;margin-top:4px}
+      #newsletterFooter .d-legal {display:flex;align-items:flex-start;justify-content:flex-end;border-top:1px solid #fff7;width:1404px !important;height:97px;color:#eee;padding-top:28px;font-size:17.5px}
+      .d-legal span {margin-right:auto}
+      .d-legal button {padding:0 38px;margin:0;line-height:1}
+      .d-legal button:last-child {padding-right:0}
+      .d-legal button+button {border-left:1px solid white}
+    }
+    #deskPanel {border:none;border-radius:22px;max-width:min(90vw,430px);width:100%;padding:36px;margin:auto;color:#111;background:#fff;box-shadow:0 24px 68px #0004}
+    #deskPanel::backdrop {background:rgba(0,0,0,.6)}
+    #deskPanel h2 {margin:0 30px 15px 0;letter-spacing:-1px}
+    #deskPanel form {position:absolute;top:15px;right:19px}
+    #deskPanel form button {font-size:32px;width:40px;height:40px}
+    #deskPanelBody p {line-height:1.5;color:#444}
+    #deskPanelBody button {display:block;width:100%;border-radius:28px;background:#111;color:white;font-weight:600;padding:15px;text-align:center;margin-top:15px}
+    #deskPanel button:focus-visible {outline:3px solid #ba0010}
   </style>
+  <script>
+    // Keep the 1536 × 864 composition fluid, with extra height on taller screens.
+    (() => {
+      function fit() {
+        const root = document.documentElement;
+        const width = root.clientWidth;
+        const height = window.innerHeight;
+        const scale = Math.min(width / 1536, Math.max(height / 864, width / 1920));
+        root.style.setProperty('--desk-scale', scale);
+        root.style.setProperty('--desk-height', Math.max(864, height / scale) + 'px');
+      }
+      fit();
+      window.addEventListener('resize', fit, { passive: true });
+      window.addEventListener('DOMContentLoaded', fit);
+    })();
+  </script>
 </head>
 <body>
   <!-- Cinematic First-Visit Logo Intro + Diagonal Lightning Two-Triangle Split Reveal -->
@@ -9027,6 +9503,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#collection" class="nav-link" id="navShop">Shop</a>
         <a href="#collection" class="nav-link" id="navCollections">Collections</a>
+        <a class="desk nav-link" href="#abovaStandard">About</a>
       </nav>
 
       <a href="#hero" class="brand-mark" id="brandHome" aria-label="ABOVA — Above All">
@@ -9046,6 +9523,7 @@
             <line x1="20" y1="20" x2="16.5" y2="16.5" />
           </svg>
         </button>
+        <button class="icon-btn desk" type="button" id="desktopAccount" aria-label="Saved items and orders"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M22 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM5 27c0-12 22-12 22 0Z"/></svg></button>
         <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping bag">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 8h12l1 12H5L6 8z" />
@@ -9136,12 +9614,14 @@
 
       <div class="hero-inner">
         <div class="hero-copy">
+          <div class="desk d-drop">DROP 01</div>
           <div class="hero-eyebrow">
             <span id="eyebrowDrop">Drop 01 · Mentality</span>
             <span id="eyebrowSeason">FW26 · 3 colourways</span>
           </div>
 
           <h1 class="hero-headline" id="heroHeadline">MENTALITY</h1>
+          <p class="desk d-fit">OVERSIZED TRAINING TEE</p>
 
           <div class="size-row">
             <span class="size-label">Size</span>
@@ -9163,6 +9643,7 @@
                 </svg>
               </span>
             </button>
+            <button class="desk d-heart" aria-label="Save Mentality tee" aria-pressed="false" type="button"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 28 4 16C-2 7 9 0 16 9 23 0 34 7 28 16Z"/></svg></button>
           </div>
 
           <div class="rating-row" aria-label="Rated 4.9 out of 5 from 1,240 reviews">
@@ -9174,6 +9655,7 @@
             <span class="rating-divider" aria-hidden="true"></span>
             <span class="rating-count" id="ratingCount">1,240 reviews</span>
           </div>
+          <div class="desk d-facts"><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 29v-9m-5 2 5 5 5-5M13 26C0 27 1 10 9 11 9 1 23 1 23 11 32 10 32 27 19 26"/></svg><span>100%<br>COTTON</span></div><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M2 10 16 4 30 10 16 16ZM6 14l-4 2 14 6 14-6-4-2M6 20l-4 2 14 6 14-6-4-2"/></svg><span>240 GSM<br>HEAVYWEIGHT</span></div><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M9 4h3a4 4 0 0 0 8 0h3l7 6-4 5-3-2v15H9V13l-3 2-4-5Z"/></svg><span>OVERSIZED<br>FIT</span></div><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M1 8q3 3 6 0t6 0 6 0 6 0 6 0M1 16q3 3 6 0t6 0 6 0 6 0 6 0M1 24q3 3 6 0t6 0 6 0 6 0 6 0"/></svg><span>BIO-WASHED<br>PREMIUM</span></div></div>
         </div>
 
         <div class="hero-stage" id="heroStage">
@@ -9181,6 +9663,7 @@
         </div>
       </div>
 
+      <div class="hero-controls">
       <!-- Right-Side Floating Colourway Selector -->
       <div class="colourway-rail" id="colourwayRail" role="radiogroup" aria-label="Select colourway"></div>
 
@@ -9189,14 +9672,23 @@
         <span class="counter-current" id="counterCurrent">01</span>
         <span class="counter-total" id="counterTotal">/ 03</span>
       </div>
+        <div class="desk d-steps" aria-label="Select colourway"></div>
+        <div class="desk d-arrows">
+          <button type="button" aria-label="Previous colourway"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 16h22m-10-10 10 10-10 10"/></svg></button>
+          <button type="button" aria-label="Next colourway"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 16h22m-10-10 10 10-10 10"/></svg></button>
+        </div>
+      </div>
     </section>
 
     <!-- NEW COLLECTION Section (Approved Reference) -->
     <section class="collection-section" id="collection" aria-label="New Collection">
       <div class="collection-inner">
         <div class="nc-head">
-          <h2 class="nc-title">NEW COLLECTION</h2>
+          <h2 class="nc-title"><span class="compact-label">NEW COLLECTION</span><span class="desk">THE COLLECTION</span></h2>
           <button type="button" class="nc-view-all" id="viewAllBtn" aria-expanded="false">VIEW ALL</button>
+          <div class="desk d-filters" role="group" aria-label="Filter collection">
+            <button type="button" data-line="0" aria-pressed="true">All</button><button type="button" data-line="1" aria-pressed="false">Essentials</button><button type="button" data-line="2" aria-pressed="false">Gym Series</button><button type="button" data-line="3" aria-pressed="false">Street Series</button>
+          </div>
         </div>
 
         <div class="nc-banner-wrap">
@@ -9205,6 +9697,8 @@
             <div class="nc-banner-scrim" aria-hidden="true"></div>
             <div class="nc-banner-copy">
               <div class="nc-banner-brand">ABOVA</div>
+              <p class="desk d-sub">THE MENTALITY COLLECTION</p>
+              <div class="desk d-label">ABOVA</div>
               <div class="nc-banner-sub">COLLECTION 01</div>
               <div class="nc-banner-rule" aria-hidden="true"></div>
               <button type="button" class="nc-shop-cta" id="shopCollectionBtn">
@@ -9327,11 +9821,14 @@
 
       <div class="essential-inner">
         <div class="essential-head">
+          <div class="desk d-label">THE ESSENTIALS</div>
           <h2 class="essential-headline">
             Everyday<br />
             Comfort with
             <span class="olive-accent">Lasting Style</span>
           </h2>
+          <p class="desk d-blurb">A versatile essential, crafted for<br>all-day comfort and a timeless look.</p>
+          <div class="desk d-shirt-facts"><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 29v-9m-5 2 5 5 5-5M13 26C0 27 1 10 9 11 9 1 23 1 23 11 32 10 32 27 19 26"/></svg><span>100%<br>Cotton</span></div><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M2 10 16 4 30 10 16 16ZM6 14l-4 2 14 6 14-6-4-2M6 20l-4 2 14 6 14-6-4-2"/></svg><span>Relaxed<br>Fit</span></div><div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 16C9 5 1 9 1 16s8 11 15 0 15-7 15 0-8 11-15 0Z"/></svg><span>Multiple<br>Colours</span></div></div>
         </div>
 
         <div class="essential-stage">
@@ -9504,6 +10001,7 @@
           <div class="reviews-track" id="reviewsTrack"></div>
         </div>
 
+        <div class="desk d-review-arrows"><button aria-label="Previous review"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M21 7 12 16 21 25"/></svg></button><button aria-label="Next review"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 7 21 16 12 25"/></svg></button></div>
         <div class="reviews-dots" id="reviewsDots" role="tablist" aria-label="Choose a review"></div>
 
         <!-- Four Benefit Columns -->
@@ -9647,6 +10145,7 @@
             <span class="footer-brand-sub">ABOVE ALL</span>
           </div>
 
+          <p class="desk d-brand-desc">Premium apparel for training, lifestyle<br>and everyday performance.</p>
           <div class="footer-socials" aria-label="ABOVA Social Channels">
             <button type="button" class="footer-social-btn" data-social-channel="Instagram" aria-label="ABOVA on Instagram">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9665,10 +10164,31 @@
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </button>
+
+            <button class="desk footer-social-btn" data-social-channel="WhatsApp" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 28l2-6a13 13 0 1 1 5 5ZM11 10q-2 1 0 5t6 6q4 2 5-1l-4-3-2 1-3-4 1-2-2-3Z"/></svg></button>
           </div>
         </div>
+        <nav class="desk d-footer-nav" aria-label="Footer">
+          <div><h3>Shop</h3><button data-list="0">All Products</button><button data-list="new">New Drops</button><button data-list="best">Best Sellers</button><button data-list="1">Essentials</button></div>
+          <div><h3>Collections</h3><button data-list="2">Gym Series</button><button data-list="3">Street Series</button><button data-footer-nav="essentials">Essential Series</button><button data-list="limited">Limited Drops</button></div>
+          <div><h3>Help</h3><button data-footer-nav="track">Track Order</button><button data-info="Returns &amp; Exchanges">Returns &amp; Exchanges</button><button data-info="FAQs">FAQs</button><button data-footer-nav="contact">Contact Us</button></div>
+        </nav>
+        <div class="desk d-service">
+          <div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 23H2V6h18v17H10m10-12h5l5 7v5h-3M10 24a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm17 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><div><strong>Free Shipping</strong><p>On orders above ₹3,500</p></div></div>
+          <div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 14a13 13 0 0 1 24-4l1 2m0-7v7h-7M29 18a13 13 0 0 1-24 4l-1-2m0 7v-7h7"/></svg><div><strong>Easy Returns</strong><p>7-day return policy</p></div></div>
+          <div><svg width="30" height="30" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 2 28 7v9q0 10-12 14Q4 26 4 16V7ZM10 16l4 4 8-9"/></svg><div><strong>Secure Payments</strong><p>100% safe &amp; encrypted</p></div></div>
+        </div>
+      </div>
+      <div class="desk d-legal">
+        <span>© 2026 ABOVA. All rights reserved.</span>
+        <button data-info="Privacy Policy">Privacy Policy</button><button data-info="Terms of Service">Terms of Service</button><button data-info="Shipping Policy">Shipping Policy</button>
       </div>
     </footer>
+    <dialog id="deskPanel" aria-labelledby="deskPanelTitle">
+      <form method="dialog"><button aria-label="Close dialog">×</button></form>
+      <h2 id="deskPanelTitle"></h2>
+      <div id="deskPanelBody"></div>
+    </dialog>
 
     <!-- Verified Reviews Modal -->
     <div class="pdp-submodal" id="reviewsModal" role="dialog" aria-modal="true" aria-labelledby="reviewsModalTitle" aria-hidden="true">
@@ -10578,6 +11098,7 @@
       }
     ];
 
+    const wideStart = matchMedia("(min-width: 1024px)").matches;
     const state = {
       activeVariantId: PRODUCT_DATA.variants[0].id,
       previousVariantId: null,
@@ -10587,7 +11108,7 @@
       selectedSwatches: {
         'core-logo-tee': 'black',
         'above-graphic-tee': 'bone-white',
-        'mentality-drop-tee': PRODUCT_DATA.variants[0].id
+        'mentality-drop-tee': PRODUCT_DATA.variants[wideStart ? 2 : 0].id
       },
       showAllCollection: false,
       activePdpId: null,
@@ -10837,6 +11358,7 @@
       const prevId = state.activeVariantId;
       state.previousVariantId = prevId;
       state.activeVariantId = variantId;
+      if (desktopMode.matches) syncHeroButtons();
       const nextVariant = PRODUCT_DATA.variants[nextIndex];
 
       // 1. Synchronised background layer crossfade
@@ -11937,7 +12459,7 @@
     }
 
     function renderNewCollection() {
-      const items = state.showAllCollection
+      const items = desktopMode.matches ? desktopItems() : state.showAllCollection
         ? COLLECTION_PRODUCTS
         : COLLECTION_PRODUCTS.filter(p => p.featured);
 
@@ -11948,11 +12470,14 @@
       els.collectionGrid.innerHTML = items.map((product) => {
         const activeSwatch = getProductSwatch(product);
         const wished = state.wishlist.has(product.id);
+        const displayProduct = desktopMode.matches && product.id === 'mentality-drop-tee'
+          ? { ...product, name: 'MENTALITY TEE', description: 'Oversized Training T-Shirt', badge: null }
+          : product;
         return `
           <article class="nc-card" data-product-id="${product.id}">
             <div class="nc-card-media" data-open-pdp="${product.id}">
               <img class="nc-card-img${activeSwatch.isCutout ? '' : ' is-fullbleed'}" src="${activeSwatch.image}" alt="${product.name} in ${activeSwatch.name}" loading="lazy" />
-              ${product.badge ? `<span class="nc-badge">${product.badge}</span>` : ''}
+              ${displayProduct.badge ? `<span class="nc-badge">${displayProduct.badge}</span>` : ''}
               <button type="button" class="nc-wish-btn${wished ? ' is-wished' : ''}" data-wish-id="${product.id}" aria-label="${wished ? 'Remove from' : 'Add to'} wishlist" aria-pressed="${wished}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -11961,10 +12486,10 @@
             </div>
             <div class="nc-card-info">
               <div class="nc-card-top">
-                <button type="button" class="nc-card-name" data-open-pdp="${product.id}">${product.name}</button>
+                <button type="button" class="nc-card-name" data-open-pdp="${product.id}">${displayProduct.name}</button>
                 <span class="nc-card-price">${formatPrice(product.price)}</span>
               </div>
-              <p class="nc-card-desc">${product.description}</p>
+              <p class="nc-card-desc">${displayProduct.description}</p>
               <div class="nc-swatch-row">
                 <div class="nc-swatches" role="radiogroup" aria-label="${product.name} colour options">
                   ${product.swatches.map(sw => `
@@ -11974,16 +12499,17 @@
                   `).join('')}
                 </div>
                 <span class="nc-swatch-sep" aria-hidden="true"></span>
-                <span class="nc-colour-count">${product.swatches.length} colours</span>
+                <span class="nc-colour-count">${product.swatches.length} ${desktopMode.matches ? 'colourways' : 'colours'}</span>
               </div>
             </div>
           </article>
         `;
       }).join('');
+      if (desktopMode.matches) syncDesktopCards();
     }
 
     function toggleWishlist(productId) {
-      const product = COLLECTION_PRODUCTS.find(p => p.id === productId);
+      const product = getStoreItem(productId);
       if (!product) return;
       if (state.wishlist.has(productId)) {
         state.wishlist.delete(productId);
@@ -11997,7 +12523,7 @@
     }
 
     function selectCardSwatch(productId, swatchId) {
-      const product = COLLECTION_PRODUCTS.find(p => p.id === productId);
+      const product = getStoreItem(productId);
       if (!product) return;
       const swatch = product.swatches.find(s => s.id === swatchId);
       if (!swatch) return;
@@ -12021,6 +12547,7 @@
           btn.setAttribute('aria-checked', String(active));
         });
       }
+      if (desktopMode.matches) syncDesktopCards();
       if (state.activePdpId === productId) renderPdpModal();
     }
 
@@ -12460,14 +12987,14 @@
                 <div class="reviews-stars-row" aria-label="5 out of 5 stars" style="margin-bottom:14px;">
                   ${starSvg.repeat(5)}
                 </div>
-                <p class="review-quote">${r.quote}</p>
+                <p class="review-quote"><span class="compact-label">${r.quote}</span><span class="desk">${reviewCopy[i]?.quote || r.quote}</span></p>
               </div>
               <div class="review-author">
                 <div class="review-avatar">
                   <img src="${r.avatar}" alt="${r.author}" loading="lazy" />
                 </div>
                 <div>
-                  <div class="review-author-name">${r.author}</div>
+                  <div class="review-author-name"><span class="compact-label">${r.author}</span><span class="desk">${reviewCopy[i]?.author || r.author}</span></div>
                   <div class="review-author-badge">${shieldSvg}<span>${r.badge}</span></div>
                 </div>
               </div>
@@ -12493,7 +13020,7 @@
           const total = REVIEWS_DATA.length;
           activeReviewIdx = (idx + total) % total;
           track.style.transform = `translate3d(-${activeReviewIdx * 100}%, 0, 0)`;
-          track.querySelectorAll('.review-slide').forEach((s, i) => {
+          track.querySelectorAll('.review-slide:not(.review-edge)').forEach((s, i) => {
             const isActive = i === activeReviewIdx;
             s.setAttribute('aria-hidden', String(!isActive));
             s.classList.toggle('is-active-slide', isActive);
@@ -12504,6 +13031,21 @@
             d.setAttribute('aria-selected', String(act));
           });
         }
+
+        const [previous, next] = reviewsSec.querySelectorAll('.d-review-arrows button');
+        previous.onclick = () => setReviewSlide(activeReviewIdx - 1);
+        next.onclick = () => setReviewSlide(activeReviewIdx + 1);
+        // Outer copies complete the first and last desktop frames without changing track movement.
+        const slides = Array.from(track.children);
+        const copy = (item, side) => {
+          const el = item.cloneNode(true);
+          el.classList.add('desk', 'review-edge', side);
+          el.classList.remove('is-active-slide');
+          el.setAttribute('aria-hidden', 'true');
+          return el;
+        };
+        track.prepend(copy(slides[slides.length - 1], 'left-edge'));
+        track.append(copy(slides[0], 'right-edge'));
 
         dotsWrap.addEventListener('click', (e) => {
           const dot = e.target.closest('[data-review-idx]');
@@ -12527,6 +13069,22 @@
           </div>
         `).join('');
       }
+
+
+      function syncReviewDetails() {
+        REVIEWS_DATA.forEach((review, index) => {
+          const item = desktopMode.matches && reviewCopy[index] ? reviewCopy[index] : review;
+          const dot = dotsWrap?.children[index];
+          if (dot) dot.setAttribute('aria-label', 'Show review ' + (index + 1) + ' by ' + item.author);
+          const row = reviewsModalList?.children[index];
+          if (row) {
+            row.querySelector('p').textContent = item.quote;
+            row.lastElementChild.textContent = item.author + ' · ' + review.badge;
+          }
+        });
+      }
+      syncReviewDetails();
+      desktopMode.addEventListener('change', syncReviewDetails);
 
       const closeReviewsModal = () => {
         if (!reviewsModal) return;
@@ -13106,6 +13664,7 @@
       }
       const pdpTrigger = e.target.closest('[data-open-pdp]');
       if (pdpTrigger) {
+        if (pdpTrigger.dataset.openPdp === concept.id) return previewConcept();
         openPdpModal(pdpTrigger.dataset.openPdp, pdpTrigger);
       }
     });
@@ -13117,6 +13676,7 @@
     });
 
     els.shopCollectionBtn.addEventListener('click', () => {
+      if (desktopMode.matches) return chooseLine('0', true);
       state.showAllCollection = true;
       renderNewCollection();
       els.collectionGrid.scrollIntoView({ behavior: reducedMotionQuery.matches ? 'auto' : 'smooth', block: 'nearest' });
@@ -13326,10 +13886,166 @@
 
     window.addEventListener('resize', positionSizeDot);
 
+    // Desktop merchandising. Keep the compact layout, cart and original animation timelines independent.
+    const desktopMode = matchMedia('(min-width: 1024px)');
+    const mentalityId = 'mentality-drop-tee';
+    const concept = {
+      id: 'dominate-preview', name: 'DOMINATE TEE', price: 999,
+      description: 'Oversized Graphic T-Shirt',
+      swatches: ['Black', 'White', 'Red'].map((name, i) => ({
+        id: name.toLowerCase(), name, hex: ['#080808', '#efefef', '#c00007'][i],
+        image: PRODUCT_DATA.variants[i === 1 ? 1 : 0].productImage, isCutout: true
+      }))
+    };
+    const reviewCopy = {
+      1: { author: 'Karthik S.', quote: '“Great fabric, breathable and perfect for gym and daily wear.”' },
+      3: { author: 'Arjun M.', quote: '“The fit is exactly how I wanted. Oversized, clean and premium quality.”' }
+    };
+    const deskPanel = document.getElementById('deskPanel');
+    const deskBody = document.getElementById('deskPanelBody');
+    const heroHeart = document.querySelector('.d-heart');
+    const lines = {
+      '1': ['core-logo-tee'], '2': [mentalityId, concept.id], '3': ['above-graphic-tee', concept.id],
+      new: ['core-logo-tee'], best: [mentalityId, 'above-graphic-tee'], limited: [mentalityId]
+    };
+    let activeLine = '0';
+    const getStoreItem = id => id === concept.id ? concept : COLLECTION_PRODUCTS.find(p => p.id === id);
+    function desktopItems() {
+      return lines[activeLine] ? lines[activeLine].map(getStoreItem) : [...COLLECTION_PRODUCTS, concept];
+    }
+    function syncDesktopCards() {
+      heroHeart.setAttribute('aria-pressed', state.wishlist.has(mentalityId));
+      heroHeart.setAttribute('aria-label', state.wishlist.has(mentalityId) ? 'Remove Mentality tee from wishlist' : 'Save Mentality tee');
+      for (const card of els.collectionGrid.children) {
+        const product = getStoreItem(card.dataset.productId);
+        const variant = getProductSwatch(product);
+        card.dataset.tone = variant.id;
+        const media = card.querySelector('.nc-card-media');
+        media.dataset.toneName = variant.name;
+        if (product.id === concept.id) {
+          media.title = 'Preview design';
+          card.querySelector('button.nc-card-name').setAttribute('aria-label', 'Preview Dominate tee');
+        }
+      }
+      document.querySelectorAll('.d-filters button').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.line === activeLine);
+      });
+    }
+    function chooseLine(filter, scroll = false) {
+      activeLine = filter;
+      renderNewCollection();
+      if (scroll) els.collectionSection.scrollIntoView({ block: 'start', behavior: reducedMotionQuery.matches ? 'instant' : 'smooth' });
+    }
+    function syncHeroButtons() {
+      els.hero.dataset.tone = state.activeVariantId;
+      document.querySelectorAll('.d-steps button').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.tone === state.activeVariantId);
+      });
+    }
+    function showDeskPanel(title, description) {
+      document.getElementById('deskPanelTitle').textContent = title;
+      deskBody.textContent = '';
+      const p = document.createElement('p');
+      p.textContent = description;
+      deskBody.append(p);
+      if (!deskPanel.open) deskPanel.showModal();
+    }
+    function panelAction(label, action) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.onclick = () => { deskPanel.close(); action(); };
+      deskBody.append(button);
+    }
+    function previewConcept() {
+      showDeskPanel('Dominate Tee', getProductSwatch(concept).name + ' · ₹999 · Design preview. This style is not yet available for purchase.');
+      panelAction(state.wishlist.has(concept.id) ? 'Remove from wishlist' : 'Save to wishlist', () => toggleWishlist(concept.id));
+      panelAction('Explore the Mentality Tee', () => openPdpModal(mentalityId));
+    }
+    function showSaved() {
+      showDeskPanel('Your ABOVA', 'Saved items and orders on this device');
+      if (!state.wishlist.size && !state.orders.length) {
+        deskBody.firstChild.textContent = 'No saved items or orders yet. Tap the heart on a tee to save it here.';
+        panelAction('Shop the collection', () => chooseLine('0', true));
+      }
+      state.wishlist.forEach(id => {
+        const item = getStoreItem(id);
+        if (item) panelAction(item.name, id === concept.id ? previewConcept : () => openPdpModal(id));
+      });
+      state.orders.forEach(order => panelAction('Track ' + order.id, () => openCheckoutStep('track', order.id)));
+    }
+    function setupDesktop() {
+      const items = PRODUCT_DATA.variants;
+      const steps = document.querySelector('.d-steps');
+      items.forEach(v => {
+        const step = document.createElement('button');
+        step.type = 'button';
+        step.setAttribute('aria-label', 'Show ' + v.name);
+        step.dataset.tone = v.id;
+        step.onclick = () => selectVariant(v.id);
+        steps.append(step);
+      });
+      document.querySelectorAll('.d-arrows button').forEach((btn, i) => {
+        btn.onclick = () => {
+          const active = items.findIndex(v => v.id === state.activeVariantId);
+          selectVariant(items[(active + (i ? 1 : -1) + items.length) % items.length].id);
+        };
+      });
+      document.querySelectorAll('.d-filters button').forEach(btn => {
+        btn.onclick = () => chooseLine(btn.dataset.line);
+      });
+      heroHeart.onclick = () => toggleWishlist(mentalityId);
+      document.getElementById('desktopAccount').onclick = showSaved;
+      document.querySelectorAll('[data-list]').forEach(btn => btn.onclick = () => chooseLine(btn.dataset.list, true));
+      const info = {
+        'Returns & Exchanges': 'The displayed return window is 7 days. This demo does not process returns or exchanges.',
+        'Shipping Policy': 'Free shipping on orders above ₹3,500. This preview does not dispatch orders.',
+        'Privacy Policy': 'This demo stores your bag and order information in this browser. Clearing the site data removes local records.',
+        'Terms of Service': 'This storefront is a demo. Checkout simulates an order and does not take payment.',
+        'FAQs': 'Select a colour and size, then add the tee to your bag. Use the profile icon to find your wishlist and track your demo orders.'
+      };
+      document.querySelectorAll('[data-info]').forEach(btn => btn.onclick = () => showDeskPanel(btn.dataset.info, info[btn.dataset.info]));
+      // Remap the four connector endpoints to the wide composition. The existing
+      // scroll animation continues to own dash offsets, transforms and opacity.
+      const lines = document.querySelectorAll('.essential-conn-line');
+      const svg = document.querySelector('.essential-connectors');
+      const originalBox = svg.getAttribute('viewBox');
+      const points = [[925,197,906,236,863,326], [662,365,688,389,711,417], [935,575,901,574,873,540], [637,745,652,712,673,670]];
+      const restore = Array.from(lines, line => line.getAttribute('d'));
+      function reflow(){
+        if (desktopMode.matches) {
+          syncHeroButtons();
+        } else if (deskPanel.open) deskPanel.close();
+        svg.setAttribute('viewBox', desktopMode.matches ? '0 0 1536 864' : originalBox);
+        lines.forEach((line, i) => {
+          const dot = svg.querySelector('circle[data-idx="' + (i + 1) + '"]');
+          const p = points[i];
+          if (desktopMode.matches) {
+            line.setAttribute('d', 'M' + p.join(' '));
+            dot.setAttribute('cx', p[4]);
+            dot.setAttribute('cy', p[5]);
+          } else {
+            line.setAttribute('d', restore[i]);
+            const last = restore[i].split(' ').slice(-2);
+            dot.setAttribute('cx', last[0]);
+            dot.setAttribute('cy', last[1]);
+          }
+          // Preserve the original path length units used by the scroll timeline.
+          if (desktopMode.matches && line.style.strokeDasharray) line.setAttribute('pathLength', parseFloat(line.style.strokeDasharray));
+          else line.removeAttribute('pathLength');
+        });
+      }
+      if (desktopMode.matches) reflow();
+      desktopMode.addEventListener('change', () => {
+        reflow();
+        renderNewCollection();
+      });
+    }
+
     // Boot
     hydrateStoreState();
     initHero();
     handleHashRoute();
+    setupDesktop();
   </script>
 </body>
 </html>
