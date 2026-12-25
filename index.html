@@ -9033,10 +9033,6 @@
     })();
   </script>
 <style>
-
-    #skipIntro {position:absolute;z-index:5;right:max(22px,var(--safe-right));bottom:calc(24px + var(--safe-bottom));height:44px;
-      padding:0 18px;border-radius:25px;color:white;font-size:14px;background:#09090bbf;border:1px solid #fff7}
-    #skipIntro span {margin-left:8px}
     @media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
       #hero.is-ready .hero-headline::after {
         content:"";position:absolute;inset:0;pointer-events:none;
@@ -9200,7 +9196,6 @@
     </div>
     <canvas id="abovaIntroCanvas"></canvas>
     <div id="abovaIntroFlash"></div>
-    <button type="button" id="skipIntro">Skip intro <span aria-hidden="true">→</span></button>
   </div>
   <script>
     (function () {
@@ -9261,7 +9256,6 @@
       }
 
       function escapeIntro(e) { if (e.key === 'Escape') finishIntro(); }
-      document.getElementById('skipIntro').onclick = finishIntro;
       document.addEventListener('keydown', escapeIntro);
       function finishIntro() {
         document.removeEventListener('keydown', escapeIntro);
